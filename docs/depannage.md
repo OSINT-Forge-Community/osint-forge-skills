@@ -133,7 +133,7 @@ operator control, rather than resetting state.
 | `UNCONFIRMED_CONFIDENCE` | Keep `low` while the proposition is unestablished |
 | `UNRESOLVED_CONTRADICTION` | Retain the contradiction and revise confidence; do not remove evidence to pass |
 | `INVALID_EVIDENCE_REFERENCE` / `OVERLAPPING_REFERENCES` | Check existing IDs, duplicates and the role of each reference |
-| `ANALYSIS_OUTPUT_REQUIRED` / `ANALYSIS_INPUT_REQUIRED` | Use derived files under the selected case's `analysis/` |
+| `ANALYSIS_OUTPUT_REQUIRED` / `ANALYSIS_INPUT_REQUIRED` | Use derived files directly in the selected case's `analysis/`; nested output paths are refused without writing |
 | `ANALYSIS_PROVENANCE_MISSING` / `ANALYSIS_PROVENANCE_MISMATCH` | Reproduce analysis with the helper and verified evidence |
 | `EVENT_ANALYSIS_REQUIRED` | Correlate event outputs, not a triage result |
 | `INVALID_TIMELINE_INPUT` / `INVALID_TIMELINE_ROWS` | Review UTF-8 encoding and JSON, JSONL or CSV structures in [data formats](formats.md) |

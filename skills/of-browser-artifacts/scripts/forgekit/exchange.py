@@ -86,6 +86,10 @@ def timesketch_csv(case, analysis):
 
 
 class CaptureText(HTMLParser):
+    boundaries = frozenset(("p", "div", "br", "li", "h1", "h2", "h3", "h4", "h5", "h6",
+                            "table", "tr", "td", "th", "ul", "ol", "dl", "dt", "dd",
+                            "section", "article", "header", "footer", "blockquote", "pre", "hr"))
+
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.hidden = 0
@@ -94,10 +98,12 @@ class CaptureText(HTMLParser):
     def handle_starttag(self, tag, attrs):
         if tag in ("script", "style", "template"):
             self.hidden += 1
-        if tag in ("p", "div", "br", "li", "h1", "h2", "h3"):
+        if not self.hidden and tag in self.boundaries:
             self.parts.append("\n")
 
     def handle_endtag(self, tag):
+        if not self.hidden and tag in self.boundaries:
+            self.parts.append("\n")
         if tag in ("script", "style", "template"):
             self.hidden = max(0, self.hidden - 1)
 
@@ -133,7 +139,7 @@ def capture(case, identifier, format_name):
     parser.close()
     return {"analysis_type": "web_capture", "input": provenance,
             "text": "".join(parser.parts), "declared_locations": locations,
-            "format": format_name, "network_calls": False,
+            "format": format_name, "text_extraction": "html_structural_v2", "network_calls": False,
             "limitations": ["Text extraction is not browser rendering; CSS visibility and dynamic content are not reconstructed.",
                             "Embedded locations are untrusted declarations, not authenticated acquisition URLs.",
                             "Scripts, attachments and linked resources are not executed or fetched."]}

@@ -3,6 +3,20 @@
 This independent four-part history starts with the adoption of platform
 versions. Earlier documentation changes have no retroactive platform version.
 
+## 0.3.5.0 - 2026-11-11
+
+Summary: Explain structural HTML extraction, preserved prior analyses and direct analysis destinations.
+
+Threat impact: Preserve original bytes and earlier analysis hashes; keep HTML inert
+and refuse incompatible destinations before writing.
+
+Sovereignty impact: Standard-library-only offline processing; no new provider,
+collection, transmission or installation.
+
+Validation: Synthetic comparison, preservation and export/restore checks are
+recorded locally. Model review is advisory and does not establish user outcomes.
+Local commit status: `verification-pending` until complete pre-push checks pass.
+
 ## 0.3.4.0 - 2026-11-11
 
 Summary: Explain safe CLI diagnostics, receipt-based installation checks,

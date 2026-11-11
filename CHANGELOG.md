@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased - faithful HTML comparisons and portable analysis outputs
+
+- Preserve block and table cell boundaries in HTML/MHTML text extraction so
+  distinct cells do not silently collapse into identical comparison inputs.
+- Identify the extraction method and document explicit revision of older analyses.
+- Reject nested analysis destinations before writing, matching the existing
+  citation and private export contracts.
+
 ## Unreleased - actionable diagnostics and coherent resume plans
 
 - Return useful CLI syntax constraints and command help without echoing private inputs.

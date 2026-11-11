@@ -26,7 +26,7 @@ BROWSER_ROW_BYTES = 32 * 1024
 def save_analysis(case: str | Path, output: str | Path, result: object) -> dict:
     root, _, _, _ = load_case(case)
     path = safe_path(output, exists=False)
-    require(path.is_relative_to(root / "analysis"), "ANALYSIS_OUTPUT_REQUIRED")
+    require(path.parent == root / "analysis", "ANALYSIS_OUTPUT_REQUIRED")
     verify(root)
     data = json_bytes(result)
     require(len(data) <= MAX_JSON, "ANALYSIS_OUTPUT_TOO_LARGE")

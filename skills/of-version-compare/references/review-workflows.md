@@ -141,3 +141,10 @@ the analysis is untrusted. System libraries and trained OCR data are not hashed.
 For contextual plans, dependency warnings, citations, requirements and dated
 identity context, read the shared assurance workflow. Source selection and
 forensic-export profiles are in the shared source workflow.
+
+New captures use `html_structural_v2`: block and table cell boundaries create
+line separators, while inline markup preserves adjacent text. This is a
+bounded text extraction, not a reconstruction of visual table layout.
+Save a new analysis directly in `analysis/`; keep existing extractions and
+register an analysis revision before reviewing citations affected by changed
+line numbers. Never rewrite an older analysis to update its extraction.

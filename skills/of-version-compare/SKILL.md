@@ -15,7 +15,7 @@ Read [shared invariants](references/quick-reference.md) once per case and runtim
 ## Workflow
 
 1. Identify the two supplied versions and the question. Record why one is considered earlier; file names and acquisition order alone do not establish publication order.
-2. Preserve both originals. For HTML/MHTML use `capture` to extract inert text; for PDFs use a selected local text adapter. Preserve extraction limits and originating E IDs.
+2. Preserve both originals. For HTML/MHTML use `capture` to extract inert text; for PDFs use a selected local text adapter. Preserve extraction limits and originating E IDs. New HTML captures separate block and table cell boundaries; compare extractions made with the same method. Save directly in `analysis/`, retaining older extractions and reviewing affected citations when the method changes.
 3. Use `compare --left E... --right E...` for bounded UTF-8 text. For qualified derived text, select the case-relative analysis and its exact hash with `--left-analysis`/`--right-analysis` and corresponding `--left-sha256`/`--right-sha256`. Retain original E references and extraction context.
 4. Inspect changed passages in context. Separate removal, addition and wording changes from layout, OCR and line-ending differences. Cite exact locations in both versions.
 5. Report what changed, what remains unchanged for the question and what cannot be concluded about timing, authorship or intent. Record a corrected conclusion using `--supersedes` when appropriate.

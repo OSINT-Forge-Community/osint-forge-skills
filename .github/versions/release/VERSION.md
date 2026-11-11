@@ -6,6 +6,20 @@ the platform convention; earlier three-part commit titles are not rewritten.
 The first entry advances the existing 0.2.0 product baseline for compatible
 features. Recording an entry does not publish a package or authorize a push.
 
+## 1.2.3.0 - 2026-11-11
+
+Summary: Preserve HTML block and table cell boundaries and reject nonportable nested analysis outputs.
+
+Threat impact: Preserve original bytes and earlier analysis hashes; keep HTML inert
+and refuse incompatible destinations before writing.
+
+Sovereignty impact: Standard-library-only offline processing; no new provider,
+collection, transmission or installation.
+
+Validation: Synthetic comparison, preservation and export/restore checks are
+recorded locally. Model review is advisory and does not establish user outcomes.
+Local commit status: `verification-pending` until complete pre-push checks pass.
+
 ## 1.2.2.0 - 2026-11-11
 
 Summary: Make CLI syntax errors actionable, stop plans without a next action,

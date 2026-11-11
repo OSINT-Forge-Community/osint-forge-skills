@@ -196,10 +196,11 @@ historical. Schema 1 retains its original behavior until an explicit upgrade.
 | `browser` | `browser --case CASE --evidence E000001 --out CASE/analysis/browser.json` | Chromium/Firefox visits, read-only SQLite copy, unverified completeness |
 | `correlate` | `correlate --case CASE --input CASE/analysis/a.json --input CASE/analysis/b.json --out CASE/analysis/links.json` | 2 to 20 distinct inputs; exact UTC or URLs; candidate links |
 
-Every analysis `--out` must be a **new file under the case's `analysis/`**.
-Its parent must exist; these commands do not create subdirectories. Flat
-outputs simplify private exports, which include only files directly
-under `analysis/` and `reports/`.
+Every analysis `--out` must be a **new file directly in the case's `analysis/`**.
+Nested destinations are rejected before writing with `ANALYSIS_OUTPUT_REQUIRED`.
+Private exports include only files directly under `analysis/` and `reports/`.
+Existing nested files are not moved or repaired automatically; preserve them
+and their references before preparing a portable case.
 
 `triage` executes no file and extracts no archive. For PDF and JPEG it reports
 family and limits; it provides neither PDF text nor EXIF. Email headers can
@@ -518,3 +519,14 @@ Legacy `member_count` remains unchanged for compatibility. Its
 Private exports include portable restore instructions in `sharing.json` and
 the export response. Use `restore`, not only ZIP extraction, to recreate empty
 case directories. Afterwards run `verify` and `review-queue` on the new case.
+
+### HTML extraction boundaries
+
+New HTML/MHTML captures identify their extraction as `html_structural_v2`.
+Block, table row and cell boundaries become line separators; inline markup
+keeps adjacent text together. This prevents distinct table cells from merging
+into an apparently unchanged passage. The result is inert text, not a faithful
+rendering of layout, CSS visibility, merged cells or dynamic content.
+Store a fresh analysis directly in `analysis/`, retain earlier extractions and
+register an explicit analysis revision when replacing a cited extraction.
+Review affected citations; do not overwrite old files to update their text.

@@ -17,3 +17,10 @@ For qualified analysis inputs, select `--left-analysis`/`--right-analysis` and
 the corresponding `--left-sha256`/`--right-sha256`. Keep case-relative paths and
 the actual registered input provenance. The comparator retains the source E
 identifier and analysis hash for each side without re-intake of derived text.
+
+New captures use `html_structural_v2`: block and table cell boundaries create
+line separators, while inline markup preserves adjacent text. This is a
+bounded text extraction, not a reconstruction of visual table layout.
+Save a new analysis directly in `analysis/`; keep existing extractions and
+register an analysis revision before reviewing citations affected by changed
+line numbers. Never rewrite an older analysis to update its extraction.
