@@ -77,6 +77,20 @@ reassess prior work rather than reusing completion declarations automatically.
 Recorded case review tasks are recomputed from the case. Their `review:...` IDs
 are not accepted in `completed_steps`, which only accepts `KIND:PHASE` IDs.
 
+In local CLI plans, material actions have `task_type: material`. Recorded case
+review actions have `task_type: case_review`, `kind: null` and a `review_kind`;
+they do not imply work on the first selected material. `deferred_kinds` and
+material-specialist suggestions count only material actions actually returned.
+When case reviews consume the budget, the requested material methods remain
+optional references in `skill_usage`; no material specialist is assigned to them.
+`case_review_queue` gives full review totals, shown and omitted counts.
+`action_budget.remaining` includes review items omitted by the queue limit;
+`deferred_steps` lists only identified actions, not every omitted review ID.
+When further priority reviews were omitted, `next_step` is null: rerun
+`review-queue` after resolving recorded gaps rather than jumping to a material
+action. Any explicit `stop_reason` also returns no active next step, while
+preserving deferred work and counts. These fields describe plans, not execution.
+
 ## Conclusions that depend on other conclusions
 
 Add `claim ... --depends-on C000001` for a premise actually used in the new

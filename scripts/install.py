@@ -16,20 +16,11 @@ from package import installation_files
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "shared"))
+from forgekit.installation import FINGERPRINT, SKILL_NAME, load_receipt, owned_path, prefix, receipt_bytes
 from forgekit.safeio import (ForgeError, MAX_JSON, atomic_write, digest, json_bytes, read_bytes,
                             read_json, relative_path, require, safe_path)
 
-SKILL_NAME = re.compile(r"of-[a-z0-9]+(?:-[a-z0-9]+)*\Z")
-FINGERPRINT = re.compile(r"[0-9a-f]{64}\Z")
-RECEIPT_KIND = "osint-forge-standalone"
 MAX_INSTALL_BYTES = 256 * 1024 * 1024
-
-
-def prefix(client: str, scope: str) -> str:
-    project = {"claude": ".claude/skills", "codex": ".agents/skills",
-               "opencode": ".opencode/skills", "gemini": ".gemini/skills"}
-    require(client in project and scope in ("project", "user"), "INVALID_INSTALL_TARGET")
-    return ".config/opencode/skills" if client == "opencode" and scope == "user" else project[client]
 
 
 def locations(base, client, scope):
@@ -43,63 +34,6 @@ def selection(selected, available):
     chosen = sorted(set(available if selected is None else selected))
     require(bool(chosen) and set(chosen) <= set(available), "UNKNOWN_SKILL")
     return chosen
-
-
-def owned_path(name, destination, skills):
-    relative_path(name)
-    require(name.startswith(destination + "/"), "INVALID_INSTALL_RECEIPT")
-    parts = Path(name[len(destination) + 1:]).parts
-    require(len(parts) >= 2 and parts[0] in skills, "INVALID_INSTALL_RECEIPT")
-    member = "/".join(parts[1:])
-    allowed = member in ("SKILL.md", "LICENSE", "NOTICE", "agents/openai.yaml", "scripts/forge.py")
-    allowed = allowed or len(parts) == 3 and parts[1] == "references" and parts[2].endswith(".md")
-    allowed = allowed or len(parts) == 4 and parts[1:3] == ("scripts", "forgekit") and parts[3].endswith(".py")
-    allowed = allowed or len(parts) == 3 and parts[1] == "assets" and Path(parts[2]).suffix in (".svg", ".png", ".jpg", ".json", ".txt")
-    require(allowed, "INVALID_INSTALL_RECEIPT")
-    return parts[0]
-
-
-def load_receipt(path, client, scope, destination, optional=False):
-    safe_path(path, exists=False)
-    if optional and not path.exists():
-        return None, {}
-    value = read_json(path)
-    require(isinstance(value, dict) and type(value.get("schema_version")) is int
-            and value["schema_version"] in (1, 2) and value.get("client") == client
-            and value.get("scope") == scope, "INVALID_INSTALL_RECEIPT")
-    skills = value.get("skills")
-    require(isinstance(skills, list) and 0 < len(skills) <= 128
-            and all(isinstance(name, str) and bool(SKILL_NAME.fullmatch(name)) for name in skills)
-            and len(skills) == len(set(skills)), "INVALID_INSTALL_RECEIPT")
-    if value["schema_version"] == 2:
-        versions = value.get("skill_versions")
-        require(value.get("kind") == RECEIPT_KIND and isinstance(versions, dict)
-                and set(versions) == set(skills)
-                and all(isinstance(version, str) and 0 < len(version) <= 100
-                        for version in versions.values()), "INVALID_INSTALL_RECEIPT")
-    rows = value.get("files")
-    require(isinstance(rows, list) and 0 < len(rows) <= 20000, "INVALID_INSTALL_RECEIPT")
-    files = {}
-    for row in rows:
-        require(isinstance(row, dict) and set(row) == {"path", "sha256"}
-                and isinstance(row.get("path"), str), "INVALID_INSTALL_RECEIPT")
-        name = row["path"]
-        owned_path(name, destination, skills)
-        require(name not in files and isinstance(row.get("sha256"), str)
-                and bool(FINGERPRINT.fullmatch(row["sha256"])), "INVALID_INSTALL_RECEIPT")
-        files[name] = row["sha256"]
-    require(all(destination + "/" + skill + "/SKILL.md" in files for skill in skills),
-            "INVALID_INSTALL_RECEIPT")
-    return value, files
-
-
-def receipt_bytes(client, scope, files, versions):
-    data = json_bytes({"schema_version": 2, "kind": RECEIPT_KIND, "client": client,
-                       "scope": scope, "skills": sorted(versions), "skill_versions": versions,
-                       "files": [{"path": name, "sha256": fingerprint}
-                                 for name, fingerprint in sorted(files.items())]})
-    require(len(data) <= MAX_JSON, "INSTALL_RECEIPT_TOO_LARGE")
-    return data
 
 
 @contextmanager

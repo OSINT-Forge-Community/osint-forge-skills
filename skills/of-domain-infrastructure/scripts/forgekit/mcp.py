@@ -10,7 +10,7 @@ from .casefiles import verify
 from .dorking import FILETYPES, dorks
 from .planning import CAPABILITIES, INPUTS, MEDIA_GOALS, PHASES, ROUTES, STOP_REASONS, plan
 from .research import PIVOTS, QUERY_KINDS, pivots, query_templates
-from .queue import review_summary
+from .queue import ACTIONS, review_summary
 from .safeio import ForgeError, read_bytes, require, safe_path
 from .sources import source_cards
 
@@ -43,6 +43,16 @@ def result_schema(name):
     boolean = {"type": "boolean"}
     count = {"type": "integer", "minimum": 0}
     text = {"type": "string"}
+    summary_fields = {
+        "status": string_schema(values=("review_items_found", "no_recorded_gaps")), "total": count,
+        "counts_by_kind": object_schema({kind: count for kind in ACTIONS}, ACTIONS),
+        "counts_by_priority": object_schema({str(level): count for level in (1, 2, 3)}, ("1", "2", "3")),
+        "current_claims": count, "historical_claims": count, "executed": {"const": False},
+        "network_calls": {"const": False}, "semantic_validation": {"const": "not_performed"},
+        "limits": array_schema(text, 10),
+    }
+    summary = object_schema(summary_fields, summary_fields)
+    queue_counts = object_schema({"total": count, "shown": count, "omitted": count}, ("total", "shown", "omitted"))
     outputs = {
         "forge_plan": {"steps": array_schema(object_schema({"id": text, "phase": string_schema(values=PHASES),
             "state": text, "prerequisites": array_schema(text)}, ("id", "phase", "state", "prerequisites"), True)),
@@ -65,7 +75,16 @@ def result_schema(name):
     error = object_schema({"status": {"const": "error"}, "code": string_schema(100),
         "field": string_schema(300), "expected": string_schema(500)}, ("status", "code"))
     properties = outputs[name]
-    return {"type": "object", "anyOf": [object_schema(properties, properties, True), error]}
+    optional = {}
+    if name == "forge_plan":
+        optional = {"case_review": {"anyOf": [{"type": "null"}, summary]},
+                    "case_gaps": array_schema(object_schema({"kind": string_schema(values=ACTIONS), "count": count},
+                                                           ("kind", "count")), len(ACTIONS)),
+                    "case_review_queue": {"anyOf": [{"type": "null"}, queue_counts]}}
+    if name == "forge_review_summary":
+        properties = summary_fields
+    return {"type": "object", "anyOf": [object_schema({**properties, **optional}, properties,
+                                                      name != "forge_review_summary"), error]}
 
 
 def tool_definitions(with_case=False):
@@ -228,6 +247,7 @@ class Server:
                 summary = self.case_call("forge_review_summary")
                 result["case_review"] = summary
                 result["case_gaps"] = [{"kind": kind, "count": count} for kind, count in summary["counts_by_kind"].items() if count]
+                result["case_review_queue"] = {"total": summary["total"], "shown": 0, "omitted": summary["total"]}
             return result
         if name == "forge_sources":
             return source_cards(**arguments)

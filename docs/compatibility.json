@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "as_of": "2026-10-26",
+  "as_of": "2026-11-11",
   "skill_version": "0.3.0",
   "evidence_policy": "Current source capabilities and dated observations are separate. Historical client, model, SDK and native-platform trials retain their evaluated snapshots. Package validation, excerpt matches and byte hashes do not establish model quality, semantic truth or authenticity.",
   "clients": {
@@ -450,5 +450,27 @@
     "method_resources": "bundled_allowlist",
     "activation": "explicit_host_configuration",
     "public_import_parsers": "cli_only_no_remote_collection_tools"
+  },
+  "usability_diagnostics": {
+    "observed_on": "2026-11-11",
+    "source_delivery": "release@v1.2.2.0",
+    "skill_version": "0.3.0",
+    "platform": "Linux/WSL Python 3.12",
+    "syntax_diagnostics": "known_arguments_and_constraints_without_user_values",
+    "installation_diagnosis": "explicit_existing_receipt_schemas_1_2_read_only",
+    "runtime_identity_scope": "running_forgekit_python_files_only_not_authenticity",
+    "plan_stop": "empty_actions_and_no_active_next_step",
+    "case_review_plans": "distinct_review_tasks_and_full_truncation_counts",
+    "mcp_case_summaries": "declared_optional_fixed_count_fields_no_private_text",
+    "native_windows_macos": "not_run_for_this_change",
+    "model_quality": "not_evaluated_by_this_helper_delivery"
+  },
+  "participant_observation": {
+    "prepared_on": "2026-11-11",
+    "status": "prepared_participant_not_started",
+    "scope": "one_original_synthetic_first_case_correction_resume_and_private_handoff",
+    "participant_role": "maintainer_volunteer_no_beginner_level_assumed",
+    "general_quality_or_efficiency_gain": "not_established",
+    "private_records_published": false
   }
 }

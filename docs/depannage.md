@@ -1,5 +1,24 @@
 # Troubleshooting and error recovery
 
+## Command syntax and installation diagnostics
+
+| Code or result | Next step |
+| --- | --- |
+| `INVALID_ARGUMENTS` with `missing_required` | Supply the known options listed in `arguments`; use the indicated command help. |
+| `invalid_choice` / `invalid_value` / `missing_value` | Use the listed constraint or choices. Private input values are intentionally absent from diagnostics. |
+| `unrecognized_arguments` | Consult the listed known options; compare your spelling locally. Unknown arguments are not echoed. |
+| `DIAGNOSTIC_TARGET_REQUIRED` | Pass both `doctor --receipt FILE --installation-root ROOT`, or omit both. |
+| `receipt_not_selected` | No receipt was inspected. Select one explicitly if the repository installer created it. Manual or Skills CLI copies may have none. |
+| `changes_detected` | Preserve changed files and compare with the selected receipt. Counts separate modified and missing files; no repair occurred. |
+| `INSTALL_RECEIPT_CHANGED_DURING_READ` / `RUNTIME_CHANGED_DURING_READ` | Stop the concurrent writer and repeat the read-only diagnostic. Do not reuse the rejected result. |
+| `INVALID_RUNTIME_INVENTORY` / `RUNTIME_INVENTORY_TOO_LARGE` | Check the selected helper's runtime files and restore a complete, bounded installation through its normal installer. |
+
+Receipt verification also retains the existing installation path, transaction
+and integrity errors described below. A fingerprint identifies bytes within its
+declared scope; it is not a publisher signature.
+
+## Case and operation recovery
+
 For `CASE_CHANGED_DURING_READ` or `CASE_CHANGED_DURING_REVIEW`, wait for the
 authorized writer to finish, run `verify`, then repeat the read operation.
 Do not disable integrity checks or reuse the rejected result. An export refused

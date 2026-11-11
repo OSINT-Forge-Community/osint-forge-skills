@@ -66,6 +66,12 @@ publishes an input schema, output schema and read-only annotations. Enforcement
 comes from the allowlist and bounded operations. No arbitrary commands,
 executables, URL fetches, call replay, model calls or public exports are exposed.
 
+The `forge_plan` output schema also declares optional `case_review`,
+`case_gaps` and `case_review_queue`. A requested case summary contains only
+the documented fixed status and count fields. `case_review_queue.shown` is
+zero because MCP returns no private review tasks; `omitted` equals `total`.
+These counts do not alter the material action budget or prove completeness.
+
 `jurisdiction: "FR"` retains the exact country filter. `applicable_to: "FR"`
 also includes global cards and the applicable bundled EU cards. These filters
 are mutually exclusive. Regional applicability is advisory and dated. A card
@@ -80,6 +86,11 @@ A plan contains intake, extract, compare, cite and conclude actions for each
 selected material type. `max_steps` limits returned actions to 1-20. The planner
 alternates selected materials within each phase and records omitted action IDs.
 It does not infer that an earlier action has been executed.
+
+With any explicit `stop_reason`, `steps` is empty and `next_step` is null.
+Deferred action IDs remain available as information about the stopped plan.
+Local CLI case plans additionally distinguish review tasks from material actions
+and retain full review counts; they are separate from MCP count-only summaries.
 
 For a `media` kind, set `media_goal` to `metadata` or `geolocation`. The goal is
 explicit, not inferred from the question. Without it, `requires_media_goal` is

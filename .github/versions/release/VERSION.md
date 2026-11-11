@@ -6,6 +6,24 @@ the platform convention; earlier three-part commit titles are not rewritten.
 The first entry advances the existing 0.2.0 product baseline for compatible
 features. Recording an entry does not publish a package or authorize a push.
 
+## 1.2.2.0 - 2026-11-11
+
+Summary: Make CLI syntax errors actionable, stop plans without a next action,
+distinguish review work and preserve truncated queue totals. Add read-only
+runtime and existing-receipt diagnostics and explicit MCP summary schemas.
+Package SemVer remains 0.3.0 with these changes recorded as Unreleased.
+
+Threat impact: Keep private input values out of syntax diagnostics. Reuse bounded
+receipt validation, reject unsafe or changing files and undeclared MCP summary
+fields. Preserve evidence, case history and count-only MCP case access.
+
+Sovereignty impact: Diagnostics and planning remain offline and standard-library-only.
+No provider, telemetry, automatic collection, repair or installation is introduced.
+
+Validation: Source, regression, standalone and package checks are recorded locally.
+Human usability qualification remains separate from automated helper checks.
+Local commit status: `verification-pending` until complete pre-push checks pass.
+
 ## 1.2.1.0 - 2026-10-27
 
 Summary: Keep campaign drafts and generated promotional artwork local by

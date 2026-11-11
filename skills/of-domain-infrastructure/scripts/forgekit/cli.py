@@ -6,7 +6,7 @@ from pathlib import Path
 import platform
 import sys
 
-from . import VERSION
+from . import SCHEMA_VERSION, VERSION
 from .analysis import browser, save_analysis, timeline, timeline_csv, triage
 from .public_imports import bodacc_history, transcript, wayback_index
 from .casefiles import (add_claim, add_evidence, add_many, evidence_bytes, initialize,
@@ -30,13 +30,57 @@ from .dorking import FILETYPES, dorks
 from .queue import review_queue
 
 
+class ArgumentDiagnostic(ForgeError):
+    def __init__(self, details):
+        super().__init__("INVALID_ARGUMENTS")
+        self.details = details
+
+
 class Parser(argparse.ArgumentParser):
+    def fail(self, reason, action=None, expected=None, arguments=None):
+        names = (action.option_strings[:1] or [action.dest]) if action is not None else arguments or []
+        raise ArgumentDiagnostic({"reason": reason, "arguments": names,
+                                  "expected": expected, "help": self.prog + " --help"})
+
+    def _get_value(self, action, arg_string):
+        try:
+            return super()._get_value(action, arg_string)
+        except argparse.ArgumentError:
+            self.fail("invalid_value", action, "integer" if action.type is int else "a valid value")
+
+    def _check_value(self, action, value):
+        if action.choices is not None and value not in action.choices:
+            self.fail("invalid_choice", action, list(action.choices)[:50])
+
+    def _match_argument(self, action, arg_strings_pattern):
+        try:
+            return super()._match_argument(action, arg_strings_pattern)
+        except argparse.ArgumentError:
+            self.fail("missing_value", action, "the required number of values")
+
+    def parse_known_args(self, args=None, namespace=None):
+        parsed, remaining = super().parse_known_args(args, namespace)
+        self._selected_command = getattr(parsed, "command", None)
+        return parsed, remaining
+
     def error(self, message):
-        raise ForgeError("INVALID_ARGUMENTS")
+        if message.startswith("the following arguments are required:"):
+            names = [action.option_strings[0] if action.option_strings else action.dest
+                     for action in self._actions if action.required
+                     and ("/".join(action.option_strings) if action.option_strings else action.dest) in message]
+            self.fail("missing_required", expected="required arguments", arguments=names)
+        for action in self._actions:
+            if isinstance(action, argparse._SubParsersAction) and getattr(self, "_selected_command", None) in action.choices:
+                child = action.choices[self._selected_command]
+                child.fail("unrecognized_arguments", expected="only listed options",
+                           arguments=[option for item in child._actions for option in item.option_strings][:50])
+        self.fail("unrecognized_arguments" if message.startswith("unrecognized arguments:") else "invalid_arguments",
+                  expected="use the command help",
+                  arguments=[option for action in self._actions for option in action.option_strings][:50])
 
 
 def parser() -> argparse.ArgumentParser:
-    root = Parser(description="Offline evidence utilities. Originals are never executed.")
+    root = Parser(prog="forge", description="Offline evidence utilities. Originals are never executed.")
     root.add_argument("--version", action="version", version=VERSION)
     commands = root.add_subparsers(dest="command", required=True, parser_class=Parser)
     start = commands.add_parser("init", help="Create a new private case directory")
@@ -208,7 +252,9 @@ def parser() -> argparse.ArgumentParser:
     correlate.add_argument("--case", required=True)
     correlate.add_argument("--input", action="append", required=True)
     correlate.add_argument("--out", required=True)
-    commands.add_parser("doctor", help="Report local runtime capabilities without collecting evidence")
+    doctor = commands.add_parser("doctor", help="Report local runtime capabilities without collecting evidence")
+    doctor.add_argument("--receipt", help="Explicit standalone installation receipt to verify read-only")
+    doctor.add_argument("--installation-root", help="Explicit project or user root associated with the selected receipt")
     commands.add_parser("tools", help="Find optional local tools without executing or installing them")
     external = commands.add_parser("tool-run", help="Run an explicitly selected local tool on an evidence copy")
     external.add_argument("--case", required=True)
@@ -400,7 +446,12 @@ def dispatch(args) -> dict:
         return restore_case(args.archive, args.case)
     if command == "correlate":
         return save_analysis(args.case, args.out, correlate(args.case, args.input))
-    return {"version": VERSION, "python": platform.python_version(),
+    from .installation import diagnose_installation, runtime_identity
+    require(bool(args.receipt) == bool(args.installation_root), "DIAGNOSTIC_TARGET_REQUIRED")
+    installation = (diagnose_installation(args.installation_root, args.receipt) if args.receipt
+                    else {"status": "receipt_not_selected"})
+    return {"version": VERSION, "python": platform.python_version(), "case_schema": SCHEMA_VERSION,
+            "runtime": runtime_identity(), "installation": installation,
             "network_calls": False, "optional_packages_required": False,
             "limits": {"file_bytes": MAX_FILE, "case_bytes": MAX_TOTAL,
                        "structured_bytes": MAX_JSON, "records": MAX_RECORDS},
@@ -428,7 +479,8 @@ def main(argv: list[str] | None = None) -> int:
         if mcp_mode:
             print("MCP_START_OR_IO_ERROR", file=sys.stderr)
             return 2
-        print(json.dumps({"status": "error", "code": str(exc)}))
+        print(json.dumps({"status": "error", "code": str(exc),
+                          **(exc.details if isinstance(exc, ArgumentDiagnostic) else {})}))
         return 2
     except (OSError, UnicodeError, ValueError, TypeError, OverflowError, RecursionError):
         if mcp_mode:

@@ -44,6 +44,42 @@ results can contain private metadata: apply the case's data policy.
 immediately after the command; in Bash, read `$?`.
 [Troubleshooting](depannage.md) maps codes to actions.
 
+Syntax errors keep `INVALID_ARGUMENTS` and exit status 2, and add a fixed
+`reason`, known `arguments`, the `expected` constraint and a `help` command:
+
+```json
+{"status":"error","code":"INVALID_ARGUMENTS","reason":"missing_required","arguments":["--scope"],"expected":"required arguments","help":"forge init --help"}
+```
+
+The diagnostics never repeat an invalid value, unknown option or private path.
+The displayed `forge` name is shorthand for the source or installed Python
+entry point described above. MCP startup errors keep stdout empty.
+
+## Identify the runtime and an installation
+
+`doctor` returns the existing runtime capabilities, `case_schema` and
+`runtime.content_sha256`. This deterministic fingerprint covers only the
+sorted Python files in the running helper's `forgekit` directory. It identifies
+those bytes independently of their location; it does not identify skill prose,
+prove authenticity or require Git. Compare like-for-like runtime inventories.
+
+For a standalone installation made with this repository's installer, explicitly
+select both its existing receipt and its project or user root:
+
+```text
+doctor --receipt WORKSPACE/.osint-forge-skills/codex-project.json --installation-root WORKSPACE
+```
+
+The read-only check reuses receipt schemas 1 and 2 and their per-file hashes.
+`installation.status` is `matches_receipt` or `changes_detected`, with matching,
+modified and missing file counts, recorded versions and expected/current content
+fingerprints. Changes are reported, never repaired. Unlisted files are not
+inventoried, and the selected receipt is not an authenticated publisher statement.
+Both flags are required together. Without them, `receipt_not_selected` means no
+installation receipt was inspected; manual and Skills CLI copies may have none.
+The check refuses unsafe paths, pending installer transactions, changing files
+and reads exceeding its 30-second/512-MiB operation budget or 256-MiB payload.
+
 ## Prepare a citation before a claim
 
 ```text

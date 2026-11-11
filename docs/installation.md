@@ -87,6 +87,12 @@ without Node/npm. Stop if a same-name skill already exists. Skills CLI and manua
 copies do not create receipts for this repository's installer; use the selected
 installer's own removal procedure.
 
+Use [`doctor`](cli.md#identify-the-runtime-and-an-installation) to identify the
+running runtime. With an explicit receipt and installation root, it can compare
+the existing installer hashes and count changed or missing files without
+installing, updating or removing anything. A manual copy without a receipt is
+reported explicitly; byte fingerprints never establish publisher authenticity.
+
 ## Native Claude Code plugin
 
 From the built repository or an extracted full distribution:

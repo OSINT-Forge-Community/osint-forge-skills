@@ -1,5 +1,19 @@
 # Benchmarks and reproducible results
 
+## First-case and handoff observation - prepared November 11, 2026
+
+A bounded participant observation is prepared using an original, previously
+unseen synthetic case. The participant starts a case, finds a supporting passage,
+records uncertainty, corrects a finding, resumes and hands off a restorable case.
+The observer records commands selected, assistance required, citation mistakes,
+source-independence reasoning and whether the restored finding can be traced.
+Keep participant instructions separate from the observer's expected findings.
+
+This uses the existing helpers rather than another scripted demo. The observation
+has not been completed and establishes no usability, model-quality or efficiency
+gain. Participant records remain private. Compare any later change using the
+same declared capabilities, frozen inputs and separately recorded interventions.
+
 ## Current helper checks - October 26, 2026
 
 The runtime delivery at `271ca22` passed **296 local tests** on Linux/WSL,

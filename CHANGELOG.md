@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased - actionable diagnostics and coherent resume plans
+
+- Return useful CLI syntax constraints and command help without echoing private inputs.
+- Stop plans without an active next action, distinguish review work from material
+  actions and retain full review counts when the action budget truncates the queue.
+- Identify the running Python runtime and optionally check an explicitly selected
+  installation against existing receipts without changing installed files.
+- Describe optional count-only case summaries in MCP output schemas and reject
+  undeclared summary fields. No new evidence-reading or writing MCP tool is added.
+
 ## Unreleased - citation preparation and review feedback
 
 - Prepare exact citations and analysis hashes before recording findings.

@@ -3,6 +3,22 @@
 This independent four-part history starts with the adoption of platform
 versions. Earlier documentation changes have no retroactive platform version.
 
+## 0.3.4.0 - 2026-11-11
+
+Summary: Explain safe CLI diagnostics, receipt-based installation checks,
+review-aware resume counts and optional MCP output fields. Prepare a bounded
+first-case and handoff observation while preserving historical benchmark scope.
+
+Threat impact: Clarify read-only diagnostics, fingerprint limits and fixed-field
+MCP summaries without exposing case text or treating citations as semantic proof.
+
+Sovereignty impact: Keep workflows portable and local, with explicit installation
+selection and no new provider, collection or transmission requirement.
+
+Validation: Public documentation links and packaged copies accompany the local
+regression checks. The participant study is prepared, not reported as completed.
+Local commit status: `verification-pending` until complete pre-push checks pass.
+
 ## 0.3.3.0 - 2026-10-26
 
 Summary: Explain citation preparation, final review and unambiguous export counts.

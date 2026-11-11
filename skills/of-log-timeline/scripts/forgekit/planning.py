@@ -128,24 +128,16 @@ def _plan(kinds=None, request=None, case=None):
             state = "capability_gap" if "local" not in runnable else "input_gap" if missing_inputs else "planned"
             if state == "planned" and kind == "media" and phase == "compare" and media_goal is None:
                 state = "objective_gap"
-            candidates.append({"id": identifier, "kind": kind, "phase": phase, "question": question,
+            candidates.append({"id": identifier, "kind": kind, "task_type": "material", "phase": phase, "question": question,
                 "action": action or comparison, "discriminating_check": discriminant,
                 "required_input": inputs, "required_inputs": needed, "missing_inputs": missing_inputs,
                 "prerequisites": previous, "prerequisites_completed": all(item in completed for item in previous),
                 "input_status": "operator_check_required" if supplied is None else "declared",
                 "required_capabilities": ["local"], "skill": skill or material_skill,
                 "deliverable": deliverable, "state": state})
-    steps = [] if stop else candidates[:limit]
-    prior = {}
-    for index, row in enumerate(steps):
-        row["step"] = index + 1
-        ready = all(item in completed or prior.get(item) == "planned" for item in row["prerequisites"])
-        row["prerequisite_status"] = "completed_as_declared" if row["prerequisites_completed"] else "scheduled_before" if ready else "missing_or_blocked"
-        if row["state"] == "planned" and not ready:
-            row["state"] = "prerequisite_gap"
-        prior[row["id"]] = row["state"]
     status = case_status(case) if case else None
     case_gaps = []
+    queue = None
     if status:
         if status["needs_review"]:
             case_gaps.append({"kind": "dependency_review", "count": status["needs_review"], "skill": "of-hypothesis-audit"})
@@ -161,18 +153,28 @@ def _plan(kinds=None, request=None, case=None):
         for index, task in enumerate(queue["tasks"]):
             phase = "cite" if task["kind"].startswith("citation_") else "intake" if task["kind"] in (
                 "evidence_missing", "coverage_undefined") else "compare"
-            review_steps.append({"id": "review:" + task["kind"] + ":" + str(index + 1), "kind": selected[0],
+            review_steps.append({"id": "review:" + task["kind"] + ":" + str(index + 1), "kind": None,
+                "task_type": "case_review", "review_kind": task["kind"],
                 "phase": phase, "question": question, "action": task["next_check"], "skill": task["skill"],
                 "deliverable": "Resolved recorded gap or explicit retained limitation", "references": task["references"],
                 "required_inputs": [], "required_capabilities": ["local"], "prerequisites": [],
                 "prerequisites_completed": True, "prerequisite_status": "completed_as_declared",
                 "state": "planned" if "local" in runnable else "capability_gap", "source": "recorded_case_gap"})
-        if not stop:
-            candidates = review_steps + candidates
-            steps = candidates[:limit]
-            for index, row in enumerate(steps):
-                row["step"] = index + 1
-    chosen = list(dict.fromkeys(row["kind"] for row in steps))
+        candidates = review_steps + candidates
+    steps = [] if stop else candidates[:limit]
+    prior = {}
+    for index, row in enumerate(steps):
+        row["step"] = index + 1
+        ready = all(item in completed or prior.get(item) == "planned" for item in row["prerequisites"])
+        row["prerequisite_status"] = "completed_as_declared" if row["prerequisites_completed"] else "scheduled_before" if ready else "missing_or_blocked"
+        if row["state"] == "planned" and not ready:
+            row["state"] = "prerequisite_gap"
+        prior[row["id"]] = row["state"]
+    chosen = list(dict.fromkeys(row["kind"] for row in steps if row["task_type"] == "material"))
+    review_shown = sum(row["task_type"] == "case_review" for row in steps)
+    queue_info = ({"total": queue["total"], "shown": review_shown, "omitted": queue["total"] - review_shown}
+                  if queue is not None else None)
+    hidden_reviews = queue["omitted"] if queue is not None else 0
     tasks = []
     if specialize and not stop:
         for kind in chosen:
@@ -188,7 +190,8 @@ def _plan(kinds=None, request=None, case=None):
                       "depends_on": [row["id"] for row in tasks],
                       "deliverable": "Review proposed findings, then append only operator-authorized records"})
     omitted = candidates if stop else candidates[len(steps):]
-    selected_skills = list(dict.fromkeys(skill for kind in chosen for skill in ROUTES[kind]))
+    routed = selected if case and not stop else chosen
+    selected_skills = list(dict.fromkeys(skill for kind in routed for skill in ROUTES[kind]))
     skill_usage = []
     for skill in dict.fromkeys(selected_skills + [row["skill"] for row in steps]):
         action_ids = [row["id"] for row in steps if row["skill"] == skill]
@@ -201,13 +204,13 @@ def _plan(kinds=None, request=None, case=None):
             "review": ["of-hypothesis-audit", "of-investigation-report"], "steps": steps,
             "deferred_kinds": [kind for kind in selected if kind not in chosen], "deferred_leads": deferred,
             "deferred_steps": [row["id"] for row in omitted], "completed_steps_as_declared": completed,
-            "resume_from": resume, "next_step": omitted[0]["id"] if omitted else None,
-            "action_budget": {"limit": limit, "planned": len(steps), "remaining": len(omitted)},
+            "resume_from": resume, "next_step": omitted[0]["id"] if omitted and not stop and not hidden_reviews else None,
+            "action_budget": {"limit": limit, "planned": len(steps), "remaining": len(omitted) + hidden_reviews},
             "state": "stopped" if stop else "complete_as_declared" if not candidates else "planned",
             "stop_reason": stop, "available": available, "authorized_as_declared": authorized,
             "usable_as_declared": runnable, "missing_capabilities": [value for value in authorized if value not in available],
             "unapproved_capabilities": [value for value in available if value not in authorized],
-            "case_review": status, "case_gaps": case_gaps, "specialist_tasks": tasks,
+            "case_review": status, "case_gaps": case_gaps, "case_review_queue": queue_info, "specialist_tasks": tasks,
             "specialization": {"advisory_only": True, "spawned": False, "maximum_case_writers": 1,
                 "independence": "Separate model tasks are not independent evidence; review source origins separately"},
             "stop_conditions": ["Question answered within scope", "Action budget exhausted",
