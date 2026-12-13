@@ -3,6 +3,20 @@
 This independent four-part history starts with the adoption of platform
 versions. Earlier documentation changes have no retroactive platform version.
 
+## 0.3.7.0 - 2026-12-13
+
+Summary: Put the offline demo, project website and first report within reach
+in English and French. Match common research questions to a starting skill
+and explain how to trace a citation and resolve first-run errors.
+
+Threat impact: Show only synthetic evidence and distinguish a matching
+subtitle from confirmation of speech or an event.
+
+Sovereignty impact: The demo runs locally after download. Opening the website
+or installing an assistant integration remains optional.
+
+Local commit status: `verification-pending` until complete pre-push checks pass.
+
 ## 0.3.5.0 - 2026-11-11
 
 Summary: Explain structural HTML extraction, preserved prior analyses and direct analysis destinations.

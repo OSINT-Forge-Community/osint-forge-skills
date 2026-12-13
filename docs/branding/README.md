@@ -13,12 +13,17 @@ The illustrations are synthetic artwork, not investigation evidence.
 
 - [English banner](../../assets/readme-banner.en.png)
 - [French banner](../../assets/readme-banner.png)
+- Synthetic report preview: [English](../../assets/demo-report.en.png) · [French](../../assets/demo-report.fr.png)
 - Investigation workflow: [English](../../assets/workflow.en.svg) · [French](../../assets/workflow.fr.svg)
 - Search workflow: [English](../../assets/search-workflow.en.svg) · [French](../../assets/search-workflow.fr.svg)
 - Local tools and host capabilities: [English](../../assets/toolkit.en.svg) · [French](../../assets/toolkit.fr.svg)
 - [File provenance](provenance.json): dimensions, dates and integrity hashes
 
 Both banners measure 2170 × 725 pixels and are stored locally.
+
+The report previews are 1120 × 510 Chromium screenshots of the local HTML
+reports from the [synthetic demo](../demarrage.md#try-public-exports-and-timed-transcripts).
+They show the report summary in each language. The source material stays in English.
 
 The README uses standard [Shields.io badges](https://shields.io/badges/static-badge)
 embedded with HTML links and images. Their remote images display package

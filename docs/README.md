@@ -10,6 +10,8 @@ These guides describe the current source checkout: package **0.3.0**, case schem
 in the [changelog](../CHANGELOG.md). A previously installed 0.3.0 copy may not
 include these additions. [Overview and benefits](../README.md).
 
+[Project website](https://skills.osint-forge.com/) · [Choose a skill](../README.md#what-you-can-do) · [First run help](demarrage.md#first-run-help)
+
 ## Get a concrete result
 
 | Your goal | Start here | Result |

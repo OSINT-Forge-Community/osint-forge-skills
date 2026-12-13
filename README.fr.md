@@ -5,9 +5,8 @@
 <h1 align="center">OSINT Forge Skills</h1>
 
 <p align="center">
- <strong>Enquêtez, vérifiez et transmettez les preuves.</strong><br>
- 16 skills OSINT et forensic open source avec leurs outils locaux.<br>
- Claude Code · Codex · OpenCode · Gemini CLI
+ <strong>Retrouvez la source de chaque conclusion dans un rapport HTML consultable hors ligne.</strong><br>
+ 16 skills open source pour l’OSINT et l’analyse forensique avec Claude Code, Codex, OpenCode et Gemini CLI.
 </p>
 
 <p align="center">
@@ -19,20 +18,77 @@
 </p>
 
 <p align="center">
- <a href="README.md">English</a> · <a href="#démarrer-en-cinq-minutes">Démarrage</a> · <a href="#les-outils-utilisables">Outils</a> · <a href="#rechercher-avec-google-dorking">Dorking</a> · <a href="#les-skills">16 skills</a> · <a href="#benchmarks">Benchmarks</a>
+ <a href="https://skills.osint-forge.com/">Site du projet</a> · <a href="README.md">English</a> · <a href="#installer-dans-son-assistant-ia">Installer les skills</a> · <a href="#ce-que-vous-pouvez-faire">Choisir un skill</a> · <a href="docs/demarrage.md#first-run-help">Dépannage</a>
 </p>
 
-Transformez des sources sélectionnées en un dossier que vous pouvez relire,
-reprendre et transmettre. **OSINT Forge Skills réunit des méthodes d'enquête,
-des outils d'analyse locaux et un serveur MCP optionnel** pour les analystes,
-les enquêteurs et les personnes qui apprennent l'OSINT. Conservez les originaux,
-examinez les explications concurrentes et produisez des conclusions dont les
-références peuvent être vérifiées par une autre personne.
+<a id="démarrer-en-cinq-minutes"></a>
+<a id="essayer-un-dossier"></a>
 
-Les skills, le runtime Python et la documentation sont **gratuits et open source
-sous Apache-2.0**. Les outils locaux ne demandent ni compte, ni clé API, ni service
-payant. Vous choisissez votre assistant et votre modèle, dont l'accès et les coûts
-restent distincts.
+## Démarrage rapide
+
+**Linux ou WSL avec Git et Python 3.11+.** Après le téléchargement, la démo fonctionne hors ligne sans compte, modèle ni paquet supplémentaire.
+
+```bash
+git clone https://github.com/OSINT-Forge-Community/osint-forge-skills.git
+cd osint-forge-skills
+mkdir -p cases && python3 examples/public_imports_demo.py --out cases/demo
+```
+
+Vérifiez que le terminal affiche `"status": "passed"` et `"citations": 3`.
+Ouvrez **`cases/demo/case/reports/report.fr.html`** et saisissez `opening` dans **Rechercher dans ce dossier**.
+Vous retrouverez le sous-titre « The opening remains a plan. » et la conclusion qui le cite.
+
+<details>
+<summary>Windows PowerShell ou dépôt déjà téléchargé</summary>
+
+```powershell
+git clone https://github.com/OSINT-Forge-Community/osint-forge-skills.git
+Set-Location osint-forge-skills
+New-Item -ItemType Directory -Force .\cases | Out-Null
+py -3 examples/public_imports_demo.py --out .\cases\demo
+```
+
+Si vous avez déjà les fichiers, placez-vous dans le dossier qui contient
+`examples/` et sautez les deux premières lignes du bloc adapté à votre terminal.
+Pour relancer la démo, remplacez `demo` par `demo-2` dans le chemin de sortie.
+[Aide pour les archives ZIP et le démarrage](docs/demarrage.md#first-run-help).
+
+</details>
+
+<details>
+<summary>Aperçu du rapport fictif et autres démos</summary>
+
+![Rapport local avec trois pièces conservées, trois conclusions et aucune citation à vérifier.](assets/demo-report.fr.png)
+
+La démo vérifie le texte cité, exporte le dossier privé et contrôle la copie
+restaurée. Les pièces restent en anglais. La démo fournit uniquement les sous-titres, sans piste audio.
+[Retrouver la source d’une citation](docs/demarrage.md#inspect-a-citation).
+
+| Démo | Ce qu'elle montre |
+| --- | --- |
+| [Premier dossier](docs/demarrage.md#full-demo-from-source) | Sept pièces, deux conclusions et une origine de publication commune |
+| [Corrections et relecture visuelle](docs/demarrage.md#review-a-corrected-case-visually) | Historique, événements annotés, relations candidates et formats d'échange |
+| [Dépendances et citations](docs/demarrage.md#review-dependencies-and-citations) | Conclusions à réexaminer et citation volontairement incorrecte |
+
+Ces exemples sont préétablis à partir de pièces synthétiques originales.
+Ils ne mesurent pas la qualité d'enquête d'un modèle.
+
+</details>
+
+## Ce que vous pouvez faire
+
+Si vous partez d’une question et d’un ensemble de fichiers, commencez par
+[`of-case-start`](skills/of-case-start/SKILL.md) pour cadrer l’enquête et préserver les originaux.
+Pour une question précise, [installez le skill correspondant](#installer-dans-son-assistant-ia).
+
+| Question | Premier skill | Vérification |
+| --- | --- | --- |
+| Quelles versions d’une annonce comparer ? | [`of-version-compare`](skills/of-version-compare/SKILL.md) | Repérez les dates dans un index CDX de Wayback, puis comparez les deux pages sauvegardées. L’index seul ne contient pas leur texte. |
+| Quand l’annonce d’une entreprise a-t-elle été publiée ? | [`of-organization-research`](skills/of-organization-research/SKILL.md) | Retrouvez le SIREN dans un export BODACC. Distinguez la date de publication de celle de l’acte et signalez les pièces manquantes. |
+| À quel moment la vidéo évoque-t-elle un projet d’ouverture ? | [`of-media-forensics`](skills/of-media-forensics/SKILL.md) | Retrouvez la citation et son intervalle dans les sous-titres SRT ou WebVTT fournis. Vérifiez l’audio séparément. |
+| Deux articles confirment-ils le même fait de façon indépendante ? | [`of-source-provenance`](skills/of-source-provenance/SKILL.md) | Remontez les références des deux articles pour voir s’ils reprennent le même communiqué. |
+
+[Les 16 skills par étape](#les-skills) · [Commandes locales](docs/cli.md) · [Démo guidée](docs/demarrage.md)
 
 ## Pourquoi utiliser OSINT Forge Skills ?
 
@@ -45,58 +101,6 @@ restent distincts.
 | **Transmettre un travail exploitable** | Rapports HTML privés avec recherche en français/anglais, export/restauration vérifiés, GraphML et CSV aux champs Timesketch |
 
 ![Conserver les pièces sélectionnées, examiner les sources et contradictions, transmettre un rapport relu.](assets/workflow.fr.svg)
-
-## Ce que vous pouvez faire
-
-| Votre point de départ | Ce que vous pouvez produire |
-| --- | --- |
-| **Un index CDX Wayback** | Une sélection datée d'entrées de captures pour une URL précise, avec les références des lignes sources. Comparez les pages fournies séparément. |
-| **Un export JSON BODACC** | Une chronologie de publications par SIREN, avec dates de publication et d'acte séparées et exports partiels signalés. |
-| **Des sous-titres SRT ou WebVTT** | Des passages référencés avec intervalles, lignes sources et contexte déclaré de transcription ou de traduction. |
-| **Des documents, journaux et exports navigateur ou Windows** | Un tri des fichiers, des chronologies et des observations liées aux pièces, avec les formats non pris en charge signalés. |
-| **Des publications ou traces d'agents fournies** | Des comparaisons de sources, des contradictions documentées et une distinction entre actions déclarées et effets vérifiés. |
-
-Ces parcours analysent localement les fichiers sélectionnés. La récupération
-d'archives, les requêtes de registres et les recherches web utilisent les outils
-autorisés du client. Le contrôle des sous-titres vérifie le texte enregistré,
-pas les paroles prononcées. [Formats et commandes](docs/cli.md).
-
-<a id="démarrer-en-cinq-minutes"></a>
-
-## Essayer un dossier
-
-Depuis la racine du dépôt source ou du plugin complet extrait, avec
-**Python 3.11+** et un dossier de sortie neuf :
-
-```bash
-mkdir -p cases
-python3 examples/public_imports_demo.py --out cases/public-imports-demo
-```
-
-Ouvrez **`cases/public-imports-demo/case/reports/report.fr.html`**.
-La démo synthétique contient un index Wayback, un export BODACC et des sous-titres,
-vérifie **trois citations**, puis exporte et restaure le dossier privé.
-Aucun modèle, compte ou accès réseau n'est nécessaire. Les libellés sont français,
-le corpus reste anglais.
-
-<details>
-<summary>Windows / PowerShell et autres démonstrations</summary>
-
-```powershell
-New-Item -ItemType Directory -Force .\cases | Out-Null
-py -3 examples/public_imports_demo.py --out .\cases\public-imports-demo
-```
-
-| Démo | Ce qu'elle montre |
-| --- | --- |
-| [Premier dossier](docs/demarrage.md#full-demo-from-source) | Sept pièces, deux conclusions et une origine de publication commune |
-| [Corrections et relecture visuelle](docs/demarrage.md#review-a-corrected-case-visually) | Historique, événements annotés, relations candidates et formats d'échange |
-| [Dépendances et citations](docs/demarrage.md#review-dependencies-and-citations) | Conclusions à réexaminer et citation volontairement incorrecte |
-
-Ces exemples sont préétablis à partir de pièces synthétiques originales.
-Ils ne mesurent pas la qualité d'enquête d'un modèle.
-
-</details>
 
 <a id="les-outils-utilisables"></a>
 
@@ -148,9 +152,11 @@ inspirent certaines méthodes, sans embarquer les runtimes ou services OSINT tie
 
 ## Connecter votre assistant
 
-[Copiez un skill complet ou utilisez le CLI Skills](docs/installation.md#direct-installation-with-the-skills-cli).
-Construisez les archives des plugins natifs depuis les sources avec
-`python3 scripts/package.py`.
+Pour un premier dossier, copiez **tout le répertoire** `skills/of-case-start/`
+dans [le dossier de skills de votre client](docs/installation.md#standalone-skills-all-four-clients).
+Si le skill est déjà installé, arrêtez-vous avant de le remplacer. Vous pouvez aussi utiliser le
+[CLI Skills](docs/installation.md#direct-installation-with-the-skills-cli) ou
+construire les archives des plugins natifs avec `python3 scripts/package.py`.
 
 | Claude Code | Codex | OpenCode · Gemini CLI |
 | :---: | :---: | :---: |
@@ -159,6 +165,7 @@ Construisez les archives des plugins natifs depuis les sources avec
 > Utilise of-case-start sur ces documents fournis. Conserve les originaux,
 > examine les contradictions et prépare un rapport référencé. Garde les inconnues explicites.
 
+L’accès au modèle, les coûts et les recherches web dépendent du client choisi.
 Les modes d'installation et les essais observés dans les clients sont documentés
 séparément. [Registre de compatibilité](docs/compatibility.json).
 

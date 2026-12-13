@@ -1,42 +1,77 @@
 # Guided quick start
 
-This walkthrough uses only the original synthetic corpus. No account, token,
-model or network access is needed to try the helpers.
-[Installation in a client](installation.md) is a separate step.
+Build a private HTML report from three synthetic files, then check one
+citation yourself. All you need is **Python 3.11+** and the project files.
+The demo runs offline without an assistant, API key or extra packages.
+[Install skills in an assistant](installation.md) · [First run help](#first-run-help)
 
 ## Try public exports and timed transcripts
 
-From the source repository or complete extracted plugin root, choose a new
-destination. This is the shortest path to a private HTML report with checked
-references and a verified restoration.
+If you need the files, run the [three-line quick start](../README.md#start-in-five-minutes)
+and continue at [Inspect a citation](#inspect-a-citation).
+If you already have the source or full plugin, start in the directory containing
+`examples/`. Choose a new output directory for each run.
+
+**Linux / WSL**
 
 ```bash
 mkdir -p cases
-python3 examples/public_imports_demo.py --out cases/public-imports-demo
+python3 examples/public_imports_demo.py --out cases/demo
 ```
 
-PowerShell:
+**Windows PowerShell**
 
 ```powershell
 New-Item -ItemType Directory -Force .\cases | Out-Null
-py -3 examples/public_imports_demo.py --out .\cases\public-imports-demo
+py -3 examples/public_imports_demo.py --out .\cases\demo
 ```
 
-Open `cases/public-imports-demo/case/reports/report.en.html` or `report.fr.html`.
-The source text stays in English. The demo registers three original synthetic
-exports and checks three citations before private export and restoration.
+Look for `"status": "passed"` and `"citations": 3` in the JSON output.
+Both `verification` and `restored` should show `"status": "verified"`.
+The script checks the original case and the copy in `cases/demo/restored/`.
 
-| Example | What to inspect |
+## Inspect a citation
+
+1. Open `cases/demo/case/reports/report.en.html` in a browser. Use `report.fr.html`
+   for French labels. The source text stays in English.
+2. Enter `opening` in **Search this case**. The two matching rows are claim
+   `C000003` and subtitle event `E000003:0`.
+3. Expand **Recorded details** for the claim. Its quote points to `E000003`
+   from 1,000 to 12,000 milliseconds. Compare the event with
+   `cases/demo/inputs/captions.txt`.
+
+```text
+00:01.000 --> 00:12.000
+The opening remains a plan.
+```
+
+The citation matches the supplied subtitle. Whether anyone said those words
+or the opening took place remains unknown.
+
+![Synthetic report summary with three preserved files and three current claims.](../assets/demo-report.en.png)
+
+Select **Reset** to explore the other files. The Wayback index lists two
+captures on October 11 and 12, 2026. No page was downloaded. The BODACC notice
+was published on October 12 for an act dated October 1. The export contains
+only one of three records, so the company's full history remains unknown.
+
+These are scripted checks. For your own files, choose a
+[skill by question](../README.md#what-you-can-do) or register selected exports
+with `add` and follow the [local commands](cli.md#public-exports-and-timed-transcripts).
+
+## First run help
+
+| Symptom | Next step |
 | --- | --- |
-| Wayback CDX | Capture entries sort by date while retaining their source indexes. No page is downloaded. |
-| BODACC | The selected SIREN has a publication date and a separate act date. The supplied page is explicitly partial. |
-| WebVTT | A passage is cited at its full cue boundaries. Its text matches, while audio remains unverified. |
+| Git is unavailable | Download the repository ZIP from GitHub, extract it and start in the folder containing `examples/`. |
+| Python is missing or too old | Check `python3 --version` on Linux/WSL or `py -3 --version` on Windows. Use Python 3.11 or later in that shell. |
+| Python cannot find `public_imports_demo.py` | In the full distribution, enter `plugins/osint-forge-skills/`. A single skill archive lacks the demo. Use the full plugin or source repository. |
+| `FileNotFoundError` for `cases/demo` | Create the parent directory `cases/` with the command above, then run the demo again. |
+| `OUTPUT_EXISTS` | Keep the previous run. Choose a new destination such as `cases/demo-2` and open the report under that same destination. |
+| The report opens without filters | Find `C000003` with the browser's page search and expand **Recorded details**. All rows remain available with JavaScript disabled. |
+| A skill is missing in your assistant | The demo doesn't install skills. [Install the complete folder](installation.md#standalone-skills-all-four-clients) in the environment where the client runs, then start a new session. |
 
-The restored copy is under `cases/public-imports-demo/restored`. The CLI result
-reports `status: passed`, three citations and verified original/restored cases.
-These scripted findings demonstrate helper behavior, not a model's reasoning.
-To use your own selected exports, first register them with `add`, then follow
-the [public import commands](cli.md#public-exports-and-timed-transcripts).
+[More troubleshooting and recovery steps](depannage.md)
 
 ## Choose the right environment
 
@@ -108,8 +143,9 @@ originals and remain confidential.
 
 ## Move to an assistant
 
-Build packages, then choose a native or standalone installation in the
-[installation guide](installation.md). Example initial request:
+Choose a [standalone skill or a native plugin](installation.md).
+You can copy a complete skill folder directly from the source checkout.
+For a first trial with `of-case-start`, try this request.
 
 > Use of-case-start on the supplied synthetic fixtures. Define the scope,
 > create a new local case outside the repository and verify the evidence.

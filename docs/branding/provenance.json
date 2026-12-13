@@ -95,5 +95,35 @@
       "runtime_dependency": false,
       "updated_on": "2026-10-15"
     }
+  ],
+  "report_previews": [
+    {
+      "asset": "assets/demo-report.en.png",
+      "language": "en",
+      "created_on": "2026-12-13",
+      "dimensions": {
+        "width": 1120,
+        "height": 510
+      },
+      "sha256": "08cf52edb51be76a023b17e716cf8663171f1f85514ca67e0d1ba62f39829acf",
+      "tool": "Chromium headless",
+      "source": "examples/public_imports_demo.py",
+      "purpose": "synthetic_report_preview",
+      "runtime_dependency": false
+    },
+    {
+      "asset": "assets/demo-report.fr.png",
+      "language": "fr",
+      "created_on": "2026-12-13",
+      "dimensions": {
+        "width": 1120,
+        "height": 510
+      },
+      "sha256": "0fdfeb41d4e40016a9aed64156b6366df2dc96d13059836d2c3341ad545a6cea",
+      "tool": "Chromium headless",
+      "source": "examples/public_imports_demo.py",
+      "purpose": "synthetic_report_preview",
+      "runtime_dependency": false
+    }
   ]
 }

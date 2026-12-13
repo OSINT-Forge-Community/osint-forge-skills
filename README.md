@@ -5,9 +5,8 @@
 <h1 align="center">OSINT Forge Skills</h1>
 
 <p align="center">
- <strong>Investigate, verify and hand off the evidence.</strong><br>
- 16 open-source OSINT &amp; forensic skills with local tools.<br>
- Claude Code · Codex · OpenCode · Gemini CLI
+ <strong>Trace each finding back to its source in a searchable HTML report.</strong><br>
+ 16 open-source OSINT and forensic skills for Claude Code, Codex, OpenCode and Gemini CLI.
 </p>
 
 <p align="center">
@@ -19,18 +18,76 @@
 </p>
 
 <p align="center">
- <a href="README.fr.md">Français</a> · <a href="#start-in-five-minutes">Quick start</a> · <a href="#tools-you-can-use">Tools</a> · <a href="#search-with-google-dorking">Dorking</a> · <a href="#the-skills">16 skills</a> · <a href="#benchmarks">Benchmarks</a>
+ <a href="https://skills.osint-forge.com/">Project website</a> · <a href="README.fr.md">Français</a> · <a href="#install-in-your-ai-assistant">Install skills</a> · <a href="#what-you-can-do">Choose a skill</a> · <a href="docs/demarrage.md#first-run-help">Troubleshooting</a>
 </p>
 
-Turn selected sources into a case you can review, resume and hand off.
-**OSINT Forge Skills combines investigation methods, local analysis tools and
-an optional MCP server** for analysts, investigators and people learning OSINT.
-Preserve originals, document competing explanations and produce findings with
-references another person can check.
+<a id="start-in-five-minutes"></a>
+<a id="try-a-case"></a>
 
-The skills, Python runtime and documentation are **free and open source under
-Apache-2.0**. Local helpers need no account, API key or paid service. Choose your
-own assistant and model, whose access and costs remain separate.
+## Quick start
+
+**Linux or WSL with Git and Python 3.11+.** Once downloaded, the demo runs offline without an account, model or extra packages.
+
+```bash
+git clone https://github.com/OSINT-Forge-Community/osint-forge-skills.git
+cd osint-forge-skills
+mkdir -p cases && python3 examples/public_imports_demo.py --out cases/demo
+```
+
+Look for `"status": "passed"` and `"citations": 3`. Open
+**`cases/demo/case/reports/report.en.html`** and type `opening` in **Search this case**.
+You'll find the subtitle “The opening remains a plan.” and the claim that cites it.
+
+<details>
+<summary>Windows PowerShell or already downloaded?</summary>
+
+```powershell
+git clone https://github.com/OSINT-Forge-Community/osint-forge-skills.git
+Set-Location osint-forge-skills
+New-Item -ItemType Directory -Force .\cases | Out-Null
+py -3 examples/public_imports_demo.py --out .\cases\demo
+```
+
+Already have the files? In the folder containing `examples/`, skip the first
+two lines for your shell. For a second run, use `cases/demo-2` as the output path.
+[ZIP layout and setup help](docs/demarrage.md#first-run-help).
+
+</details>
+
+<details>
+<summary>Preview the synthetic report and explore other demos</summary>
+
+![Local report showing three preserved files, three claims and zero citation issues.](assets/demo-report.en.png)
+
+The demo checks the cited text, exports the private case and verifies the
+restored copy. The sample contains subtitles only, so the audio remains unverified.
+[Follow a citation back to its source](docs/demarrage.md#inspect-a-citation).
+
+| Demo | Try it for |
+| --- | --- |
+| [First case](docs/demarrage.md#full-demo-from-source) | Seven evidence items, two claims and a shared publication origin |
+| [Corrections and visual review](docs/demarrage.md#review-a-corrected-case-visually) | History, annotated events, candidate relations and exchange formats |
+| [Dependencies and citations](docs/demarrage.md#review-dependencies-and-citations) | Conclusions needing review and an intentionally mismatched quote |
+
+These are scripted examples made from original synthetic material. They do not
+measure a model's investigation quality.
+
+</details>
+
+## What you can do
+
+If you have a question and a folder of files, start with
+[`of-case-start`](skills/of-case-start/SKILL.md) to define the scope and preserve the originals.
+For a specific question, [install the matching skill](#install-in-your-ai-assistant).
+
+| Question | Start with | What to check |
+| --- | --- | --- |
+| Which versions of a notice are worth comparing? | [`of-version-compare`](skills/of-version-compare/SKILL.md) | Find the dates in a Wayback CDX index, then compare the two saved pages. The index alone contains no page text. |
+| When was a company notice published? | [`of-organization-research`](skills/of-organization-research/SKILL.md) | Match the SIREN in a BODACC export. Compare the publication date with the date of the act and flag missing records. |
+| Where does a video mention a planned opening? | [`of-media-forensics`](skills/of-media-forensics/SKILL.md) | Find the quoted passage and its time range in supplied SRT or WebVTT subtitles. Check the audio separately. |
+| Do two articles independently confirm a claim? | [`of-source-provenance`](skills/of-source-provenance/SKILL.md) | Trace both attributions to see whether they repeat one announcement. |
+
+[All 16 skills by task](#the-skills) · [Local commands](docs/cli.md) · [Guided demo](docs/demarrage.md)
 
 ## Why use OSINT Forge Skills?
 
@@ -43,56 +100,6 @@ own assistant and model, whose access and costs remain separate.
 | **Hand off usable work** | Private searchable HTML reports in English/French, verified case export/restore, GraphML and Timesketch-field CSV |
 
 ![Preserve selected evidence, examine sources and contradictions, share a reviewed report.](assets/workflow.en.svg)
-
-## What you can do
-
-| Your starting point | What you can produce |
-| --- | --- |
-| **A Wayback CDX index** | A dated selection of capture entries for an exact URL, with original row references. Compare separately supplied page captures. |
-| **A BODACC JSON export** | A publication history by SIREN, separating publication dates from declared act dates and identifying partial exports. |
-| **SRT or WebVTT subtitles** | Referenced passages with cue intervals, source lines and declared transcription/translation context. |
-| **Documents, logs and browser or Windows exports** | File triage, timelines and evidence-linked observations with unsupported formats made explicit. |
-| **Supplied publications or agent traces** | Source comparisons, documented contradictions and reported actions separated from verified effects. |
-
-These workflows analyze selected files locally. Archive retrieval, registry
-queries and other web research use separately authorized host tools. Subtitle
-checks verify stored text, not spoken words. [Formats and commands](docs/cli.md).
-
-<a id="start-in-five-minutes"></a>
-
-## Try a case
-
-From the source repository or the complete extracted plugin root, with
-**Python 3.11+** and a new output directory:
-
-```bash
-mkdir -p cases
-python3 examples/public_imports_demo.py --out cases/public-imports-demo
-```
-
-Open **`cases/public-imports-demo/case/reports/report.en.html`**.
-The synthetic demo includes a Wayback index, a BODACC export and subtitles,
-checks **three citations**, then exports and restores the private case.
-No model, account or network access is required.
-
-<details>
-<summary>Windows / PowerShell and other demos</summary>
-
-```powershell
-New-Item -ItemType Directory -Force .\cases | Out-Null
-py -3 examples/public_imports_demo.py --out .\cases\public-imports-demo
-```
-
-| Demo | Try it for |
-| --- | --- |
-| [First case](docs/demarrage.md#full-demo-from-source) | Seven evidence items, two claims and a shared publication origin |
-| [Corrections and visual review](docs/demarrage.md#review-a-corrected-case-visually) | History, annotated events, candidate relations and exchange formats |
-| [Dependencies and citations](docs/demarrage.md#review-dependencies-and-citations) | Conclusions needing review and an intentionally mismatched quote |
-
-These are scripted examples made from original synthetic material. They do not
-measure a model's investigation quality.
-
-</details>
 
 <a id="tools-you-can-use"></a>
 
@@ -142,8 +149,11 @@ some methods without bundling third-party OSINT runtimes or services.
 
 ## Connect your assistant
 
-[Copy a complete skill or use the Skills CLI](docs/installation.md#direct-installation-with-the-skills-cli).
-Build native plugin archives from source with `python3 scripts/package.py`.
+For a first case, copy the **whole** `skills/of-case-start/` folder into
+[your client's skills directory](docs/installation.md#standalone-skills-all-four-clients).
+Stop if that skill is already installed. You can also use the
+[Skills CLI](docs/installation.md#direct-installation-with-the-skills-cli)
+or build native plugin archives from source with `python3 scripts/package.py`.
 
 | Claude Code | Codex | OpenCode · Gemini CLI |
 | :---: | :---: | :---: |
@@ -152,6 +162,7 @@ Build native plugin archives from source with `python3 scripts/package.py`.
 > Use of-case-start on these supplied documents. Preserve the originals,
 > examine contradictions and prepare a referenced report. Keep unknowns explicit.
 
+Your client controls model access, costs and any web research.
 Installation routes and observed client trials are documented separately.
 [Compatibility record](docs/compatibility.json).
 
