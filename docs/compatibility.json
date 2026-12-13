@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "as_of": "2026-11-11",
+  "as_of": "2026-12-13",
   "skill_version": "0.3.0",
   "evidence_policy": "Current source capabilities and dated observations are separate. Historical client, model, SDK and native-platform trials retain their evaluated snapshots. Package validation, excerpt matches and byte hashes do not establish model quality, semantic truth or authenticity.",
   "clients": {
@@ -464,6 +464,14 @@
     "mcp_case_summaries": "declared_optional_fixed_count_fields_no_private_text",
     "native_windows_macos": "not_run_for_this_change",
     "model_quality": "not_evaluated_by_this_helper_delivery"
+  },
+  "offline_exploration": {
+    "observed_on": "2026-12-13",
+    "source_delivery": "release@v1.3.0.0",
+    "scope": "synthetic_local_cli_helpers",
+    "commands_exercised": 8,
+    "targeted_tests_passed": 6,
+    "model_trials": "not_run"
   },
   "participant_observation": {
     "prepared_on": "2026-11-11",

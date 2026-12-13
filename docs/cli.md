@@ -25,6 +25,7 @@ folder. Quote paths and text. Destination parents must exist. The
 | Preserve selected files and their provenance | [`init`, `add`, `add-many`, `intake`](#create-and-populate-a-case) |
 | Read archive indexes, company notices or subtitles | [`wayback-index`, `bodacc-history`, `transcript`](#public-exports-and-timed-transcripts) |
 | Compare versions or review file events | [Analysis, comparison and exchange](#review-routing-and-interoperability) |
+| Compare records, simulate exclusions or preview comments | [Offline exploration](#offline-exploration) |
 | Plan the next check and review conclusions | [`plan`, `review-queue`, `check-citations`](#contextual-planning-and-review) |
 | Record hypotheses, tests and source origins | [Schema 4 investigation workflow](#schema-4-investigation-workflow) |
 | Produce a report and hand off a private case | [Reports](#reports-and-sharing-views) · [Export and restoration](#export-verification-and-restoration) |
@@ -232,6 +233,33 @@ or URLs do not prove causation.
 URLs require `url_exact: true`; legacy analyses without the marker are skipped
 and counted in `skipped_unverified_url_count`. Regenerate browser outputs before
 correlating. UTC values are normalized before equality comparison.
+
+## Offline exploration
+
+Each command takes `--case CASE` and `--out NEW_FILE`. Write JSON directly
+under `CASE/analysis/` and HTML directly under `CASE/reports/`. The commands
+leave originals, claims and review records unchanged.
+
+```text
+compare-records --case CASE --left E000001 --right E000002 --key id --out CASE/analysis/changes.json
+exploration-report --case CASE --analysis analysis/changes.json=SHA256 --lang fr --out CASE/reports/changes.html
+```
+
+Replace `SHA256` with the first command's returned digest. Repeat `--analysis`
+for up to ten results from the same case state. The private HTML report shows
+the selected JSON with English or French headings. The selected files together
+and the final report must each fit within 4 MiB. Check for sensitive excerpts
+and comments before sharing.
+
+| Command | Options and interpretation |
+| --- | --- |
+| `compare-records` | Select two UTF-8 CSVs of at most 200,000 bytes each. The key must be unique and nonblank. Repeat `--column NAME` to compare specific fields. Values match exactly. An absent row only indicates a difference between the supplied files. |
+| `hypothesis-matrix` | Display up to 50 active hypotheses and 100 tests. Unrecorded links provide no evidence for or against a hypothesis. |
+| `source-impact` | Repeat `--exclude E000001` to trace direct references and dependent claims. Confidence remains unchanged. |
+| `similar-texts` | Select 2–50 inputs with repeated `--evidence ID` or `--analysis analysis/FILE=SHA256` for derived text. Word overlap at or above `--threshold` (default 0.5) suggests passages to inspect. It cannot establish copying or agreement. |
+| `organization-candidates` | Repeat `--entity R000001` for current organizations. Review matching labels or identifiers within the same declared jurisdiction and check conflicting identifiers before drawing conclusions. No merge occurs. |
+| `review-package` | Supply `--author LABEL --comments FILE` with a JSON list such as `[{"target":"E000001","comment":"Check the date"}]`. The author is self-declared. |
+| `review-preview` | Supply `--input FILE` with the review package. Inspect changed, unknown or historical targets. No comments are imported. |
 
 ## Reports and sharing views
 

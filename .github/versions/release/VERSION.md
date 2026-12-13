@@ -6,6 +6,20 @@ the platform convention; earlier three-part commit titles are not rewritten.
 The first entry advances the existing 0.2.0 product baseline for compatible
 features. Recording an entry does not publish a package or authorize a push.
 
+## 1.3.0.0 - 2026-12-13
+
+Summary: Compare CSV records, inspect hypothesis tests, simulate source
+exclusions and review possible matches. Preview portable comments and
+combine selected analyses in a private English or French HTML report.
+
+Threat impact: Bound inputs and outputs, check selected analysis hashes and
+case fingerprints, and escape report data. Comments cannot edit the case.
+
+Sovereignty impact: The commands run offline with the Python standard library.
+Users select the inputs and retain control of the derived files.
+
+Local commit status: `verification-pending` until complete pre-push checks pass.
+
 ## 1.2.3.0 - 2026-11-11
 
 Summary: Preserve HTML block and table cell boundaries and reject nonportable nested analysis outputs.

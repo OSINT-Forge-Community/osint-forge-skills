@@ -3,6 +3,19 @@
 This independent four-part history starts with the adoption of platform
 versions. Earlier documentation changes have no retroactive platform version.
 
+## 0.3.8.0 - 2026-12-13
+
+Summary: Document offline comparisons, source impact, review previews and
+private reports with examples and recovery steps for stale results.
+
+Threat impact: Explain the limits of similarity, declared authorship and
+hash checks. Flag sensitive excerpts in reports.
+
+Sovereignty impact: Show how to select local files and review results without
+uploading evidence or changing the case records.
+
+Local commit status: `verification-pending` until complete pre-push checks pass.
+
 ## 0.3.7.0 - 2026-12-13
 
 Summary: Put the offline demo, project website and first report within reach

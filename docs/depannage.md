@@ -19,6 +19,12 @@ declared scope; it is not a publisher signature.
 
 ## Case and operation recovery
 
+If `exploration-report` returns `ANALYSIS_DIGEST_MISMATCH`, check the selected
+file against the digest returned when you created it. For
+`EXPLORATION_SNAPSHOT_MISMATCH`, keep the earlier result and rerun the analysis
+under a new name against the current case. Select fewer results if the report
+exceeds the size limit. See [offline exploration](cli.md#offline-exploration).
+
 For `CASE_CHANGED_DURING_READ` or `CASE_CHANGED_DURING_REVIEW`, wait for the
 authorized writer to finish, run `verify`, then repeat the read operation.
 Do not disable integrity checks or reuse the rejected result. An export refused

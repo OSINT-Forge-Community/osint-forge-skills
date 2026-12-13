@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased - offline exploration and review
+
+- Compare keyed CSV records, inspect hypothesis tests and trace which claims
+  depend on an excluded source.
+- Find similar passages and possible organization matches for manual review.
+- Preview proposed comments without applying them and display selected
+  results in a [private exploration report](docs/cli.md#offline-exploration).
+
 ## Unreleased - faithful HTML comparisons and portable analysis outputs
 
 - Preserve block and table cell boundaries in HTML/MHTML text extraction so

@@ -17,7 +17,7 @@ from .review import append_review, intake_manifest
 from .exchange import capture, compare_text, graph, graphml, import_events, timesketch_csv
 from .viewer import render_html
 from .safeio import (ForgeError, MAX_FILE, MAX_JSON, MAX_RECORDS, MAX_TOTAL,
-                     atomic_write, digest, json_bytes, read_json, require, safe_path)
+                     atomic_write, digest, json_bytes, read_bytes, read_json, require, safe_path)
 from .timestamps import timestamp
 from .tooling import TOOLS, inventory, run_tool
 
@@ -209,6 +209,32 @@ def parser() -> argparse.ArgumentParser:
     compare.add_argument("--left-sha256")
     compare.add_argument("--right-sha256")
     compare.add_argument("--out", required=True)
+    for name in ("compare-records", "hypothesis-matrix", "source-impact", "review-package",
+                 "review-preview", "similar-texts", "organization-candidates", "exploration-report"):
+        child = commands.add_parser(name, help="Bounded offline exploration; no automatic case changes")
+        child.add_argument("--case", required=True)
+        child.add_argument("--out", required=True)
+        if name == "compare-records":
+            child.add_argument("--left", required=True)
+            child.add_argument("--right", required=True)
+            child.add_argument("--key", required=True)
+            child.add_argument("--column", action="append")
+        elif name == "source-impact":
+            child.add_argument("--exclude", action="append", required=True)
+        elif name == "review-package":
+            child.add_argument("--author", required=True)
+            child.add_argument("--comments", required=True, help="Selected JSON list of target/comment objects")
+        elif name == "review-preview":
+            child.add_argument("--input", required=True, help="Selected portable review JSON file")
+        elif name == "similar-texts":
+            child.add_argument("--evidence", action="append", default=[])
+            child.add_argument("--analysis", action="append", default=[], help="Case-relative path=SHA256")
+            child.add_argument("--threshold", type=float, default=0.5)
+        elif name == "organization-candidates":
+            child.add_argument("--entity", action="append", required=True)
+        elif name == "exploration-report":
+            child.add_argument("--analysis", action="append", required=True, help="Case-relative path=SHA256")
+            child.add_argument("--lang", choices=("en", "fr"), default="en")
     network = commands.add_parser("graph", help="Export evidence and analyst relations")
     network.add_argument("--case", required=True)
     network.add_argument("--format", choices=("json", "graphml"), default="json")
@@ -314,6 +340,40 @@ def correlate(case: str, paths: list[str]) -> dict:
 
 def dispatch(args) -> dict:
     command = args.command
+    from . import exploration
+    exploration_commands = {"compare-records", "hypothesis-matrix", "source-impact", "review-package",
+                            "review-preview", "similar-texts", "organization-candidates", "exploration-report"}
+    if command in exploration_commands:
+        def analysis_selector(value):
+            name, separator, checksum = value.rpartition("=")
+            require(bool(separator) and bool(name), "INVALID_ANALYSIS_SELECTOR")
+            return name, checksum
+        if command == "exploration-report":
+            from .explorer_view import render_exploration
+            root, info, _, _ = load_case(args.case)
+            destination = safe_path(args.out, exists=False)
+            require(destination.parent == root / "reports", "REPORT_OUTPUT_REQUIRED")
+            values = exploration.selected_results(args.case, [analysis_selector(v) for v in args.analysis])
+            data = render_exploration(values, info["title"], args.lang)
+            atomic_write(destination, data)
+            return {"status": "written", "sha256": digest(data), "language": args.lang}
+        if command == "compare-records":
+            value = exploration.compare_records(args.case, args.left, args.right, args.key, args.column)
+        elif command == "hypothesis-matrix":
+            value = exploration.hypothesis_matrix(args.case)
+        elif command == "source-impact":
+            value = exploration.source_impact(args.case, args.exclude)
+        elif command == "review-package":
+            value = exploration.review_package(args.case, args.author, exploration.strict_json(read_bytes(args.comments, MAX_JSON)))
+        elif command == "review-preview":
+            value = exploration.review_preview(args.case, exploration.strict_json(read_bytes(args.input, MAX_JSON)))
+        elif command == "organization-candidates":
+            value = exploration.organization_candidates(args.case, args.entity)
+        else:
+            selectors = [{"evidence_id": e} for e in args.evidence]
+            selectors.extend({"analysis": n, "sha256": h} for n,h in map(analysis_selector, args.analysis))
+            value = exploration.similar_texts(args.case, selectors, args.threshold)
+        return save_analysis(args.case, args.out, value)
     if command == "tools":
         return inventory()
     if command == "tool-run":
