@@ -3,6 +3,19 @@
 This independent four-part history starts with the adoption of platform
 versions. Earlier documentation changes have no retroactive platform version.
 
+## 0.3.11.0 - 2026-12-13
+
+Summary: Explain schema 4 integrity checks, private HTML reports, public
+export approval and the optional MCP server's access to case data.
+
+Threat impact: Warn that filtered content and embedded analyses remain in
+HTML files and that automated masking can miss sensitive details.
+
+Sovereignty impact: Explain which data stays local and what the host may
+send to a remote model.
+
+Local commit status: `verification-pending` until complete pre-push checks pass.
+
 ## 0.3.10.0 - 2026-12-13
 
 Summary: Guide readers through a synthetic Dock 7 review and document the

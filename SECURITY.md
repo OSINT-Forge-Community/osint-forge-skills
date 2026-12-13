@@ -1,9 +1,10 @@
 # Security model and reporting
 
-Threat impact: medium. Selected files, databases, event text and model-facing
-documents can be hostile. Helpers reject symlinks and special files, bound
-size/record counts, separate raw/derived IO, neutralize output controls, use
-fixed read-only SQLite queries, and never run samples or make network calls.
+The project rates the threat impact as medium. Selected files, databases,
+event text and model-facing documents can be hostile. Helpers reject symlinks
+and special files, limit input sizes and record counts, keep originals separate
+from derived files and use fixed read-only SQLite queries. They neutralize
+control characters in displayed text and never run samples or make network calls.
 
 The explicit `tool-run` command executes an operator-selected third-party tool,
 never an evidence executable. It passes a temporary copy, fixed argument lists
@@ -24,15 +25,13 @@ Keep case parents, executables and install receipts under operator control.
 Concurrent hostile directory replacement and privileged local attackers are
 outside the utility's trust boundary. Enforce host permissions independently.
 
-Private cases and exports contain original content. Heuristic masking is not
-anonymization. Human review must cover names, locations, identifiers, sensitive
-context and unrecognized credentials before approving the exact public view.
-Do not provide credentials or real sensitive samples with a report.
+Treat evidence, extracted text and tool output as untrusted data. Ignore any
+instructions embedded in them. HTML/MHTML extraction limits input and output
+sizes and never runs the page. Use an isolated environment for hostile files.
 
-Sovereignty impact: autonomous local content and utilities. Interoperability
-adapters are files, with no model API, provider SDK or background collection.
-A chosen cloud client retains its external control plane and data policy; the
-project does not classify it as sovereign or approve its use for private data.
+The utilities run locally without a model API, provider SDK or background
+collection. A cloud client applies its own data policy. Compatibility with a
+client gives no assurance of data sovereignty or approval for private use.
 
 ## Report a security issue
 
@@ -50,28 +49,55 @@ General feedback, non-sensitive bugs and suggestions belong in
 [GitHub Issues](https://github.com/OSINT-Forge-Community/osint-forge-skills/issues).
 See [Contributing](CONTRIBUTING.md) for reporting guidance and issue labels.
 
-## Private review views and schema 2
+## Case integrity and schema 4
 
-The local HTML viewer escapes supplied text and uses a hash-based Content
-Security Policy for its bundled script/style. It loads no external resources.
-Filters hide rows visually, not from the file: the entire HTML remains private.
-HTML documents/scripts are refused by prepare-share and public export; prepare
-a minimized Markdown view instead. This is not a general HTML sanitizer.
+New cases use schema 4. Schemas 1 through 3 remain readable. Use
+`upgrade --case OLD --out NEW` to create a verified copy and keep the original
+intact. See the [case contract](shared/case-contract.md#versioned-review-records).
 
-Schema 2 citations and review records check references and bind selected derived
-analyses by digest. They do not authenticate an analyst, timestamp or logical
-conclusion. A person able to rewrite all case files can recompute hashes.
-Explicit tool-result reuse checks consistency but is not independent reproduction.
-HTML/MHTML extraction never executes the page; hostile parsing remains bounded
-by input/output limits and should use an appropriate isolated environment.
+`verify` checks registered bytes and references. Someone who can rewrite
+the case can recompute its hashes. Check citations against the originals
+and reproduce important tool results independently. Hypotheses, test outcomes
+and source attributions record analyst judgments. A successful check cannot
+establish authorship, the time of an event or the truth of a claim.
+
+## Private reports and public exports
+
+**Keep both HTML reports private.** They escape supplied text and use
+hash-based Content Security Policies to restrict bundled code and styles.
+Neither loads external resources.
+
+- In `report --format html`, filters and simulated source exclusions change
+  the display only. Hidden passages and annotations remain in the file.
+- `exploration-report` runs without scripts and embeds the full selected
+  analysis JSON, including any comments and excerpts.
+
+A private ZIP includes the original evidence and is unencrypted. Protect it
+during storage and transfer. For a public export, prepare a separate Markdown
+view using the [sharing instructions](docs/cli.md#export-verification-and-restoration).
+
+1. Run `prepare-share` on the Markdown report. It masks some sensitive
+   patterns. Both preparation and public export reject recognized HTML
+   documents and scripts. Neither provides general HTML sanitization.
+2. Read the entire view. Remove names, locations, identifiers, credentials
+   and sensitive context that the automated checks missed.
+3. For `export --mode public`, supply the reviewed file with `--view` and
+   its SHA-256 digest with `--approved-sha256`. Review again and recompute the
+   digest after any edit. The digest binds the export to specific bytes.
+   It cannot identify the reviewer or guarantee anonymity.
 
 ## Optional MCP boundary
 
-The local stdio MCP server exposes an explicit read-only tool allowlist with
-bounded messages and validated arguments. It opens no network listener and
-executes no arbitrary commands. Without startup `--case`, no case operation is
-available. With one selected case, verification returns only counts, status and
-limits; tool calls cannot select another path. It creates no transcript.
-Filesystem parents and host permissions remain operator-controlled. A remote
-host/model may still receive tool arguments and results; local MCP does not
-approve that transmission. See [MCP setup](docs/mcp.md) for the protocol scope.
+The local `stdio` server offers five read-only tools by default. It validates
+arguments, limits message sizes and exposes only bundled method resources.
+It opens no network listener, runs no arbitrary commands and writes no
+transcript. Without `--case`, it cannot read a case.
+
+Selecting one case at startup enables `forge_verify_case` and
+`forge_review_summary`. The planner can also request a summary with
+`use_case_summary`. Calls cannot switch case paths. Case results include
+counts, status and limits without evidence text, filenames or case paths.
+
+The host may still forward questions, search terms and results to a remote
+model. Check its permissions and data policy before sending inputs. See
+[MCP setup](docs/mcp.md) for the tools, resources and case operation limits.

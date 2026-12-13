@@ -6,6 +6,18 @@ the platform convention; earlier three-part commit titles are not rewritten.
 The first entry advances the existing 0.2.0 product baseline for compatible
 features. Recording an entry does not publish a package or authorize a push.
 
+## 1.5.1.0 - 2026-12-13
+
+Summary: Clarify the rights covering bundled diagrams and demo screenshots
+and distinguish them from remote Shields.io badges in every packaged notice.
+
+Threat impact: The notice changes no file handling or execution permissions.
+
+Sovereignty impact: Badges remain external README images. The offline tools
+do not fetch them.
+
+Local commit status: `verification-pending` until complete pre-push checks pass.
+
 ## 1.5.0.0 - 2026-12-13
 
 Summary: Trace claims through sources, citations and dated relations in private

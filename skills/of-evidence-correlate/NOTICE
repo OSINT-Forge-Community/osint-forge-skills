@@ -5,10 +5,14 @@ Original skill instructions, utilities, documentation and synthetic examples
 are distributed under the Apache License, Version 2.0. Runtime artifacts are
 generated from the same licensed sources; preserve LICENSE and NOTICE.
 
-Banners, mascots, badges and other visual assets in assets/ are the property
-of OSINT Forge. Copyright 2026 OSINT Forge. All rights reserved. These visual
-assets are excluded from the Apache-2.0 license. Their reuse, modification or
+OSINT Forge owns the visual assets in assets/, including the banners, mascots,
+workflow diagrams and screenshots of the synthetic demo reports.
+Copyright 2026 OSINT Forge. All rights reserved. These visual assets are
+excluded from the Apache-2.0 license. Their reuse, modification or
 redistribution requires prior written authorization from OSINT Forge.
+
+The project README files link to badges hosted by Shields.io. Those remote
+images fall outside the OSINT Forge visual asset notice above.
 
 Product and provider names identify interoperability. No affiliation,
 endorsement, judicial certification or sovereignty approval is implied.
