@@ -30,10 +30,11 @@ Read [shared invariants](references/quick-reference.md) once per case and runtim
 
 4. Register each explicitly selected file with `add --case CASE --source FILE`. Preserve source time separately from acquisition time. Origin labels need a documented basis.
 
-5. Use `plan --kind` for the supplied material (documents, media, domain, organization, versions, windows-export, browser, logs or agent-export). For an existing case, use `review-queue --case CASE` to prioritize recorded gaps before repeating intake. Select the skills that can answer the question, load only their relevant instructions, and record missing capabilities as research records. A plan does not authorize network access or installation. Stop at the agreed bounds or when evidence cannot discriminate further.
+5. Start with `plan --question "Do two articles independently confirm a claim?"` using the operator's own question. Confirm the proposed method. Use `--goal transcript|corroboration|csv-impact` or `--kind` to resolve ambiguity. Check `missing_skills` and `missing_deferred_skills` against methods available in the host before relying on them. For an existing case, prioritize `review-queue --case CASE`. Record missing capabilities and stop at the agreed bounds. Planning grants no network or installation permission.
 
 6. Run `verify --case CASE`. List registered E identifiers, known gaps and the next discriminating observation. A copied-file hash does not prove its source's truth.
 
+For a private handoff, follow `of-case-export` and test restoration in a fresh directory.
 Choose the review format from the question. Use the relationship graph for
 attribution, the timeline for sequence and the test matrix for alternatives.
 Save a review baseline before the next phase when a change report is needed.

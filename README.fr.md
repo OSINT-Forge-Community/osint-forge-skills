@@ -87,6 +87,16 @@ Pour une question précise, [installez le skill correspondant](#installer-dans-s
 | Quand l’annonce d’une entreprise a-t-elle été publiée ? | [`of-organization-research`](skills/of-organization-research/SKILL.md) | Retrouvez le SIREN dans un export BODACC. Distinguez la date de publication de celle de l’acte et signalez les pièces manquantes. |
 | À quel moment la vidéo évoque-t-elle un projet d’ouverture ? | [`of-media-forensics`](skills/of-media-forensics/SKILL.md) | Retrouvez la citation et son intervalle dans les sous-titres SRT ou WebVTT fournis. Vérifiez l’audio séparément. |
 | Deux articles confirment-ils le même fait de façon indépendante ? | [`of-source-provenance`](skills/of-source-provenance/SKILL.md) | Remontez les références des deux articles pour voir s’ils reprennent le même communiqué. |
+| Quelles conclusions faut-il revoir après une correction CSV ? | [`of-version-compare`](skills/of-version-compare/SKILL.md) | Repérez les cellules modifiées. Vérifiez aussi si une ligne ajoutée change un total ou invalide un constat d’absence. |
+
+Depuis le dépôt source ou le dossier complet d’un skill, posez la question au
+[planificateur local](docs/cli.md#contextual-planning-and-review). Il propose
+une méthode et signale les fiches manquantes pour les étapes immédiates et
+pour la suite.
+
+```bash
+python3 scripts/forge.py plan --question "Ces deux articles sont-ils indépendants ?"
+```
 
 [Les 16 skills par étape](#les-skills) · [Commandes locales](docs/cli.md) · [Démo guidée](docs/demarrage.md)
 

@@ -1,6 +1,6 @@
 ---
 name: of-media-forensics
-description: "Inspect media provenance, supplied metadata and visible inconsistencies. Use for image/video verification, EXIF review or image analysis; not for guaranteed AI detection or an authenticity verdict from absent metadata."
+description: "Check image and video evidence, EXIF and supplied SRT or WebVTT subtitles. Locate an exact passage with its time interval. Missing metadata cannot establish authenticity."
 license: Apache-2.0
 metadata:
   author: "OSINT Forge"
@@ -12,7 +12,7 @@ metadata:
 
 ## Inputs
 
-Selected media copies, acquisition context, optional local analysis tools and existing metadata/frame exports.
+Selected media copies or timed subtitles, acquisition context, optional local analysis tools and existing metadata/frame exports.
 
 ## Scope and resources
 
@@ -22,7 +22,7 @@ Read [shared invariants](references/quick-reference.md) once per case and runtim
 
 ## Workflow
 
-1. Register unchanged media and run `triage` for signatures and PNG header dimensions. Check integrity before and after analysis.
+1. For a passage in supplied subtitles, go directly to the transcript instructions below. For media files, register unchanged copies and run `triage` for signatures and PNG header dimensions. Check integrity before and after analysis.
 
 2. Read [optional tool workflows](references/tool-workflows.md) to use `exiftool` for PNG/JPEG metadata, `ffprobe` for container/stream information or `tesseract` for image text when available and authorized. Otherwise use supplied exports. Separate capture fields, editing/transcoding fields and temporary-copy filesystem times; attribute interpretations to the original piece and derived output.
 
@@ -42,7 +42,8 @@ See [visual review](references/recipes.md#visual-review).
 For supplied SRT/WebVTT subtitles, use `transcript` and read
 [timed transcript limits](references/source-workflows.md#supplied-public-exports-and-timed-transcripts).
 Declare automatic/manual origin and translation only when known. Cite complete
-cue intervals or source records and check the media separately. Stored subtitle
+cue intervals or source records. Read adjacent cues for negation, qualifications
+and later corrections. Check the media separately. Stored subtitle
 text does not verify spoken words, speaker identity or word-level timing.
 
 A media observation log, provenance/transformation hypotheses and authenticity limitations.

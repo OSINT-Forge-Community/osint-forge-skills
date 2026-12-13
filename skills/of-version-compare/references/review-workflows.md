@@ -7,11 +7,15 @@ New cases use schema 4. Read schema 1, 2 and 3 cases normally. Use
 
 ## Select a workflow
 
-`plan --kind organization` suggests relevant skills without loading or executing
-them. Other kinds: documents, media, domain, versions, windows-export, browser,
+`plan --question "Which claims does the corrected CSV affect?"` suggests a
+method from the question. Choose `--goal csv-impact`, `--goal corroboration` or
+`--goal transcript` directly when the objective is known. Check `missing_skills`
+now and `missing_deferred_skills` before continuing.
+`plan --kind organization` selects a material explicitly.
+Other kinds include documents, media, domain, versions, windows-export, browser,
 logs, agent-export. Load one skill at a time and only the reference needed at that step.
-For media, set `--media-goal metadata` or `--media-goal geolocation`. Without
-that choice, the comparison asks for clarification. `skill_usage` identifies
+For media, use `--media-goal metadata|geolocation|transcript`. If no media
+goal is resolved, the comparison asks for clarification. `skill_usage` identifies
 actions and optional method references. See the [planning guide](assurance-workflows.md#plan-the-next-useful-check).
 The plan is a suggestion, not authorization for network activity or installation.
 Record missing capabilities and stop when further evidence would not discriminate

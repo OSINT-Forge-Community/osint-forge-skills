@@ -6,6 +6,19 @@ the platform convention; earlier three-part commit titles are not rewritten.
 The first entry advances the existing 0.2.0 product baseline for compatible
 features. Recording an entry does not publish a package or authorize a push.
 
+## 1.6.0.0 - 2026-12-13
+
+Summary: Route questions about subtitles, corroboration and CSV corrections
+to focused actions. Report missing methods for current and deferred steps.
+
+Threat impact: Match bounded question text, preserve explicit scope and check
+only named, size-limited local guides. Planning executes no suggested action.
+
+Sovereignty impact: The CLI and MCP server share offline method discovery
+within the selected bundle. The host retains control of other installations.
+
+Local commit status: `verification-pending` until complete pre-push checks pass.
+
 ## 1.5.1.0 - 2026-12-13
 
 Summary: Clarify the rights covering bundled diagrams and demo screenshots

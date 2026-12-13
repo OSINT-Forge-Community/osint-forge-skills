@@ -1,6 +1,11 @@
 from __future__ import annotations
 
-from .safeio import require
+import json
+from pathlib import Path
+import re
+import unicodedata
+
+from .safeio import ForgeError, read_bytes, require
 
 ROUTES = {
     "documents": ["of-document-triage", "of-source-provenance"],
@@ -14,10 +19,34 @@ ROUTES = {
     "agent-export": ["of-agent-artifacts", "of-evidence-correlate"],
 }
 CAPABILITIES = ("local", "search", "fetch", "maps", "image_upload", "exiftool", "pdftotext", "tesseract", "ffprobe")
-MEDIA_GOALS = ("metadata", "geolocation")
+MEDIA_GOALS = ("metadata", "geolocation", "transcript")
+GOALS = {"transcript": "media", "corroboration": "documents", "csv-impact": "versions"}
+SKILL_NAMES = frozenset(skill for routes in ROUTES.values() for skill in routes) | {
+    "of-case-start", "of-case-export", "of-hypothesis-audit", "of-investigation-report"}
+MAX_RESOURCE = 32768
+FOCUS = {
+    "transcript": (
+        "of-media-forensics", "transcript",
+        "Record the exact SRT or WebVTT cue, media-relative interval, language and translation status",
+        "Check the surrounding cues and qualifications against the proposed claim. Leave audio verification open",
+        "Does the subtitle describe a plan or a completed event, and has anyone checked the audio?",
+        "Supplied SRT or WebVTT original and its transcription context"),
+    "corroboration": (
+        "of-source-provenance", "provenance",
+        "Trace each article's exact assertion, quotation, attribution and publication date",
+        "Group repeated attributions by assertion and separate independent observations from repeated reporting",
+        "Which observation supports this exact assertion independently of the shared origin?",
+        "Selected articles, exact assertion and any cited primary material available"),
+    "csv-impact": (
+        "of-version-compare", "record-impact",
+        "Check comparable scope, a stable unique key and identity fields for possible key reuse",
+        "Review changed cells and dependent claims. Check additions and removals against totals and absence claims",
+        "Does this correct an earlier record or document a change at a different effective date?",
+        "Two supplied CSV exports, a stable key, scope and effective dates, and claims to reassess"),
+}
 STEPS = {
     "documents": ("Compare the selected passage with its original and extraction context", "Which exact passage supports the claim?", "Selected pages or text export"),
-    "media": ("Choose metadata examination or scene geolocation before comparing", "Which media goal answers the recorded question?", "Selected image and an explicit media goal"),
+    "media": ("Choose metadata, geolocation or timed subtitles before comparing", "Which media goal answers the recorded question?", "Selected media or subtitles and a media goal"),
     "domain": ("Compare registry, DNS and certificate roles at their observation dates", "Does a recorded identifier establish the proposed relationship?", "Exact domain and dated DNS/RDAP/certificate captures"),
     "organization": ("Compare legal identifiers, jurisdictions and effective periods", "Can namesakes be distinguished using a registry identifier?", "Selected registry extracts and dated filings"),
     "versions": ("Compare the same passage in both versions and inspect extraction differences", "Is this a content change or an extraction difference?", "Two unchanged versions with derivation context"),
@@ -40,6 +69,109 @@ PHASE_ACTIONS = {
 }
 
 
+def method_text(path):
+    try:
+        return read_bytes(path, MAX_RESOURCE).decode("utf-8")
+    except ForgeError as exc:
+        if str(exc) not in {"PATH_MISSING", "SYMLINK_REJECTED", "REGULAR_FILE_REQUIRED", "FILE_TOO_LARGE"}:
+            raise
+    except (OSError, UnicodeError):
+        pass
+    return ""
+
+
+def bundled_methods(names=SKILL_NAMES, root=None):
+    root = root or Path(__file__).resolve().parents[2]
+    if root.name in SKILL_NAMES and root.parent.name == "skills":
+        plugin = root.parent.parent
+        try:
+            identity = json.loads(method_text(plugin / "plugin.json") or "{}")
+        except (ValueError, RecursionError):
+            identity = None
+        if isinstance(identity, dict) and identity.get("name") == "osint-forge-skills":
+            root = plugin
+    standalone = (root / "SKILL.md").is_file() or not (root / "skills").is_dir()
+    methods = {}
+    wanted = SKILL_NAMES.intersection(names)
+    for name in ([None] if standalone else sorted(wanted)):
+        folder = root if standalone else root / "skills" / name
+        paths = (folder / "SKILL.md", folder / "references/workflow.md")
+        header = method_text(paths[0]).splitlines()
+        if not header or header[0] != "---" or "---" not in header[1:20]:
+            continue
+        declared = [line[6:].strip() for line in header[1:header.index("---", 1)] if line.startswith("name: ")]
+        if len(declared) != 1 or declared[0] not in wanted or not standalone and name != declared[0]:
+            continue
+        if method_text(paths[1]).strip():
+            methods[declared[0]] = paths
+    return methods
+
+
+def question_goals(normalized, words):
+    matches = []
+    if words & {"srt", "vtt", "webvtt", "subtitles", "subtitle", "captions", "timecode", "timecodes"} or (
+            re.search(r"\bsous[ -]titres?\b", normalized) or
+            "video" in words and words & {"mention", "mentions", "mentionne", "mentionnee", "evoque", "passage", "dit", "say", "says"}):
+        matches.append("transcript")
+    if words & {"corroborate", "corroboration", "corroborer", "corroborent", "recouper"} or (
+            words & {"article", "articles", "sources", "reports", "publications"} and
+            words & {"independent", "independently", "independence", "independant", "independante", "independants", "independantes",
+                     "independance", "independamment", "origin", "origine", "confirm", "confirment", "reprennent",
+                     "corroborated", "corrobore", "recoupent", "attribution"}):
+        matches.append("corroboration")
+    if "csv" in words and words & {"impact", "affect", "affected", "affects", "correction", "corrected", "corrige",
+            "corriges", "revised", "revise", "revisee", "rectifie", "rectificatif", "dependent", "claims", "conclusions",
+            "changed", "changes", "modifie", "modifications", "ajouts", "additions", "compare", "comparer"}:
+        matches.append("csv-impact")
+    return matches
+
+
+KIND_CUES = {
+    "documents": {"document", "documents", "pdf"},
+    "media": {"video", "image", "exif", "photo"},
+    "domain": {"dns", "rdap", "whois"},
+    "organization": {"company", "entreprise", "bodacc", "siren"},
+    "versions": {"versions", "wayback", "cdx"},
+    "windows-export": {"evtx", "prefetch"},
+    "browser": {"browser", "navigateur"},
+    "logs": {"logs", "journaux"},
+    "agent-export": {"chatgpt", "codex"},
+}
+
+
+def resolve_goal(request, selected, question):
+    goal = request.get("goal")
+    media = request.get("media_goal")
+    require("goal" not in request or isinstance(goal, str) and goal in GOALS, "INVALID_PLAN_GOAL")
+    require("media_goal" not in request or isinstance(media, str) and media in MEDIA_GOALS, "INVALID_PLAN_MEDIA_GOAL")
+    require(not (goal == "transcript" and media and media != goal), "CONFLICTING_PLAN_GOALS")
+    origin = "explicit" if goal or media else None
+    if not goal and media == "transcript":
+        goal = media
+    if not goal and not media and question:
+        normalized = "".join(c for c in unicodedata.normalize("NFKD", question.casefold()) if not unicodedata.combining(c))
+        words = set(re.findall(r"[a-z0-9]+", normalized))
+        matches = [item for item in question_goals(normalized, words) if not selected or GOALS[item] in selected]
+        require(len(matches) <= 1, "AMBIGUOUS_PLAN_GOAL")
+        if matches:
+            goal, origin = matches[0], "question"
+        elif not selected:
+            candidates = [kind for kind, cues in KIND_CUES.items() if words & cues]
+            require(len(candidates) <= 1, "AMBIGUOUS_PLAN_KINDS")
+            selected.extend(candidates)
+    if goal == "transcript":
+        media = goal
+    if not selected:
+        if goal:
+            selected.append(GOALS[goal])
+        if media and "media" not in selected:
+            selected.append("media")
+    require(not goal or GOALS[goal] in selected, "INVALID_PLAN_GOAL")
+    require(not media or "media" in selected, "INVALID_PLAN_MEDIA_GOAL")
+    require(selected, "PLAN_KIND_OR_GOAL_REQUIRED")
+    return goal, media, origin
+
+
 def plan(kinds=None, request=None, case=None):
     if case is not None:
         from .snapshot import verified_case
@@ -52,19 +184,25 @@ def _plan(kinds=None, request=None, case=None):
     from .assurance import case_status, text
     request = {} if request is None else request
     require(isinstance(request, dict) and set(request) <= {"question", "kinds", "available", "authorized", "max_steps", "deferred_leads",
-            "resume_from", "completed_steps", "available_inputs", "stop_reason", "specialize", "media_goal"}, "INVALID_PLAN_REQUEST")
+            "resume_from", "completed_steps", "available_inputs", "stop_reason", "specialize", "media_goal", "goal"}, "INVALID_PLAN_REQUEST")
     raw_selected = kinds if kinds is not None else request.get("kinds", [])
     require(isinstance(raw_selected, (list, tuple)), "INVALID_PLAN_KINDS")
     selected = list(raw_selected)
-    require(0 < len(selected) <= 4 and all(isinstance(kind, str) and kind in ROUTES for kind in selected)
+    require(selected or kinds is None and "kinds" not in request, "INVALID_PLAN_KINDS")
+    require(len(selected) <= 4 and all(isinstance(kind, str) and kind in ROUTES for kind in selected)
             and len(set(selected)) == len(selected), "INVALID_PLAN_KINDS")
     require(kinds is None or "kinds" not in request, "AMBIGUOUS_PLAN_INPUT")
-    media_goal = request.get("media_goal")
-    require("media_goal" not in request or isinstance(media_goal, str) and media_goal in MEDIA_GOALS
-            and "media" in selected, "INVALID_PLAN_MEDIA_GOAL")
     question = request.get("question")
     if question is not None:
         text(question, 4000, "INVALID_PLAN_QUESTION")
+    goal, media_goal, origin = resolve_goal(request, selected, question)
+    focus = {GOALS[goal]: FOCUS[goal]} if goal else {}
+    if media_goal == "transcript":
+        focus["media"] = FOCUS["transcript"]
+    methods = {kind: ROUTES[kind][0] for kind in selected}
+    methods.update({kind: details[0] for kind, details in focus.items()})
+    if media_goal == "geolocation":
+        methods["media"] = "of-geolocation"
     available, authorized = request.get("available", ["local"]), request.get("authorized", ["local"])
     for values in (available, authorized):
         require(isinstance(values, list) and len(values) <= len(CAPABILITIES)
@@ -100,9 +238,12 @@ def _plan(kinds=None, request=None, case=None):
                 continue
             action, skill, deliverable = PHASE_ACTIONS[phase]
             comparison, discriminant, inputs = STEPS[kind]
-            material_skill = ROUTES[kind][0]
-            if kind == "media" and media_goal == "geolocation":
-                material_skill = "of-geolocation"
+            material_skill = methods[kind]
+            if kind in focus:
+                _, _, extraction, comparison, discriminant, inputs = focus[kind]
+                if phase == "extract":
+                    action = extraction
+            elif kind == "media" and media_goal == "geolocation":
                 comparison = "Test the strongest plausible competing scene and viewpoint"
                 discriminant = "Which visible feature would distinguish the candidates?"
                 inputs = "Selected image and dated independent map or scene captures"
@@ -120,7 +261,7 @@ def _plan(kinds=None, request=None, case=None):
                 needed = ["coherent_copy", "clock_context"]
             if phase == "compare" and kind in ("domain", "organization"):
                 needed = ["dated_captures"]
-            if phase == "compare" and kind in ("versions", "media"):
+            if phase == "compare" and (kind in ("versions", "media") or kind in focus):
                 needed = ["selected_originals"]
                 if kind == "media" and media_goal == "geolocation":
                     needed.append("dated_captures")
@@ -134,6 +275,7 @@ def _plan(kinds=None, request=None, case=None):
                 "prerequisites": previous, "prerequisites_completed": all(item in completed for item in previous),
                 "input_status": "operator_check_required" if supplied is None else "declared",
                 "required_capabilities": ["local"], "skill": skill or material_skill,
+                **({"helper": focus[kind][1]} if kind in focus and phase == ("extract" if kind == "media" else "compare") else {}),
                 "deliverable": deliverable, "state": state})
     status = case_status(case) if case else None
     case_gaps = []
@@ -179,7 +321,7 @@ def _plan(kinds=None, request=None, case=None):
     if specialize and not stop:
         for kind in chosen:
             tasks.append({"id": "inspect:" + kind, "role": "material_specialist", "kind": kind,
-                          "skill": "of-geolocation" if kind == "media" and media_goal == "geolocation" else ROUTES[kind][0],
+                          "skill": methods[kind],
                           "access": "read_only", "may_write_case": False,
                           "depends_on": [], "deliverable": "Evidence-linked observations and conflicting explanations"})
         tasks.append({"id": "challenge", "role": "independent_reviewer", "skill": "of-hypothesis-audit",
@@ -191,12 +333,21 @@ def _plan(kinds=None, request=None, case=None):
                       "deliverable": "Review proposed findings, then append only operator-authorized records"})
     omitted = candidates if stop else candidates[len(steps):]
     routed = selected if case and not stop else chosen
-    selected_skills = list(dict.fromkeys(skill for kind in routed for skill in ROUTES[kind]))
+    selected_skills = list(dict.fromkeys(skill for kind in routed for skill in ([methods[kind]] if kind in focus else ROUTES[kind])))
+    active = list(dict.fromkeys(row["skill"] for row in steps + tasks))
+    later = [] if stop else list(dict.fromkeys(row["skill"] for row in omitted if row["skill"] not in active))
+    bundled = bundled_methods(selected_skills + active + later) if active or later or selected_skills else {}
     skill_usage = []
     for skill in dict.fromkeys(selected_skills + [row["skill"] for row in steps]):
         action_ids = [row["id"] for row in steps if row["skill"] == skill]
-        skill_usage.append({"skill": skill, "role": "action" if action_ids else "optional_reference", "action_ids": action_ids})
+        skill_usage.append({"skill": skill, "role": "action" if action_ids else "optional_reference",
+                            "action_ids": action_ids, "bundled": skill in bundled})
     return {"kind": selected[0] if len(selected) == 1 else None, "candidate_kinds": selected,
+            "goal": goal, "goal_source": origin,
+            "kind_source": "explicit" if raw_selected else "goal" if origin == "explicit" else "question",
+            "missing_skills": [name for name in active if name not in bundled],
+            "missing_deferred_skills": [name for name in later if name not in bundled],
+            "method_scope": "This bundle only. Check missing methods in the host or use the full plugin before relying on them",
             "media_goal": media_goal, "requires_media_goal": "media" in selected and media_goal is None,
             "question": question, "requires_scope_question": question is None,
             "ambiguity": "Keep all proposed readings; resolve against the recorded question before collection" if len(selected) > 1 else None,

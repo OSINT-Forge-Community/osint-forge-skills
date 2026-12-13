@@ -1,4 +1,4 @@
 interface:
   display_name: "Triage media evidence"
-  short_description: "Inspect metadata and transformation limits"
+  short_description: "Inspect metadata and locate timed subtitle passages"
   default_prompt: "Use $of-media-forensics for my authorized investigation and explain the evidence and remaining uncertainty."

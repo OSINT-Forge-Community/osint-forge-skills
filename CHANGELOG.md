@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased - choose a method from a question
+
+- Ask the [local planner](docs/cli.md#contextual-planning-and-review) in English
+  or French about timed subtitles, independent reporting or corrected CSV rows.
+- See which guides are missing for the current actions and for later steps.
+  The local MCP server uses the same method list as the command line.
+
 ## Unreleased - visual case review
 
 - Follow claims to their citations, inspect shared origins and simulate

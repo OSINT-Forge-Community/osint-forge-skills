@@ -3,6 +3,19 @@
 This independent four-part history starts with the adoption of platform
 versions. Earlier documentation changes have no retroactive platform version.
 
+## 0.3.12.0 - 2026-12-13
+
+Summary: Explain how to start with a question, choose an explicit goal and
+check which guides are available before resuming an investigation.
+
+Threat impact: Explain how to check the meaning of subtitles, shared source
+origins and claims affected by new rows after a correction.
+
+Sovereignty impact: Show the limits of local method checks and distinguish
+bundled guides from methods provided separately by an assistant.
+
+Local commit status: `verification-pending` until complete pre-push checks pass.
+
 ## 0.3.11.0 - 2026-12-13
 
 Summary: Explain schema 4 integrity checks, private HTML reports, public

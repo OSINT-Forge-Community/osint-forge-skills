@@ -1,4 +1,4 @@
 interface:
   display_name: "Compare document versions"
-  short_description: "Compare versions without inventing chronology"
+  short_description: "Compare documents and trace the impact of CSV corrections"
   default_prompt: "Use $of-version-compare on the supplied synthetic evidence and report supported observations and unknowns."

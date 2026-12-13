@@ -8,7 +8,8 @@ import threading
 from . import VERSION
 from .casefiles import verify
 from .dorking import FILETYPES, dorks
-from .planning import CAPABILITIES, INPUTS, MEDIA_GOALS, PHASES, ROUTES, STOP_REASONS, plan
+from .planning import (CAPABILITIES, GOALS, INPUTS, MAX_RESOURCE, MEDIA_GOALS, PHASES, ROUTES,
+                       SKILL_NAMES, STOP_REASONS, bundled_methods, plan)
 from .research import PIVOTS, QUERY_KINDS, pivots, query_templates
 from .queue import ACTIONS, review_summary
 from .safeio import ForgeError, read_bytes, require, safe_path
@@ -17,10 +18,7 @@ from .sources import source_cards
 PROTOCOLS = ("2025-11-25", "2025-06-18")
 MAX_MESSAGE = 65536
 MAX_RESPONSE = 262144
-MAX_RESOURCE = 32768
 CASE_TOOLS = frozenset(("forge_verify_case", "forge_review_summary"))
-SKILL_NAMES = frozenset(skill for routes in ROUTES.values() for skill in routes) | {
-    "of-case-start", "of-case-export", "of-hypothesis-audit", "of-investigation-report"}
 RECIPES = ("assurance-workflows", "research-workflows", "review-workflows", "source-workflows", "tool-workflows", "quick-reference", "recipes")
 
 
@@ -57,6 +55,8 @@ def result_schema(name):
         "forge_plan": {"steps": array_schema(object_schema({"id": text, "phase": string_schema(values=PHASES),
             "state": text, "prerequisites": array_schema(text)}, ("id", "phase", "state", "prerequisites"), True)),
             "executed": {"const": False}, "network_authorized": {"const": False},
+            "missing_skills": array_schema(string_schema(values=sorted(SKILL_NAMES)), 16, unique=True),
+            "missing_deferred_skills": array_schema(string_schema(values=sorted(SKILL_NAMES)), 16, unique=True),
             "candidate_kinds": array_schema(string_schema(values=ROUTES), 4, 1, True)},
         "forge_sources": {"sources": array_schema(object_schema({"id": text, "jurisdiction": text,
             "reviewed_at": text, "network_tested": boolean}, ("id", "jurisdiction", "reviewed_at", "network_tested"), True)),
@@ -91,7 +91,8 @@ def tool_definitions(with_case=False):
     plan_properties = {
         "question": string_schema(4000),
         "kinds": array_schema(string_schema(values=ROUTES), 4, 1, True),
-        "media_goal": {**string_schema(values=MEDIA_GOALS), "description": "Explicit media objective, valid only when kinds includes media"},
+        "goal": {**string_schema(values=GOALS), "description": "Choose a goal or let a clear French or English question suggest one. Supply kinds for other questions."},
+        "media_goal": {**string_schema(values=MEDIA_GOALS), "description": "Explicit media objective. If kinds are given they must include media."},
         "max_steps": {"type": "integer", "minimum": 1, "maximum": 20, "description": "Maximum concrete actions returned"},
         "available": array_schema(string_schema(values=CAPABILITIES), len(CAPABILITIES), unique=True),
         "authorized": array_schema(string_schema(values=CAPABILITIES), len(CAPABILITIES), unique=True),
@@ -106,7 +107,7 @@ def tool_definitions(with_case=False):
         plan_properties["use_case_summary"] = {"type": "boolean", "description": "Include startup-case gap counts only"}
     definitions = [
         ("forge_plan", "Plan bounded investigation actions with prerequisites, resume state and declared capabilities; nothing is executed.",
-         object_schema(plan_properties, ("question", "kinds"))),
+         object_schema(plan_properties, ("question",))),
         ("forge_sources", "Read static dated source cards; exact jurisdiction and applicable_to are distinct filters.", object_schema({
             "category": string_schema(values=("organization", "domain", "archive", "imagery")),
             "jurisdiction": {**string_schema(20), "description": "Exact bundled jurisdiction, for example FR or GLOBAL"},
@@ -191,15 +192,8 @@ def resource_definitions():
             uri = ("forge://contracts/case" if name == "case-contract" else "forge://reference/quick" if name == "quick-reference"
                    else "forge://recipes/investigation" if name == "recipes" else "forge://recipes/" + name.removesuffix("-workflows"))
             rows[uri] = {"name": name, "paths": (target,)}
-    standalone_name = None
-    if (root / "SKILL.md").is_file():
-        header = read_bytes(root / "SKILL.md", MAX_RESOURCE).decode("utf-8").splitlines()
-        standalone_name = next((line[6:].strip() for line in header[:20] if line.startswith("name: ")), None)
-    for name in sorted(SKILL_NAMES):
-        skill = root / "skills" / name if (root / "skills").is_dir() else root
-        matches = skill.name == name if (root / "skills").is_dir() else standalone_name == name
-        if matches and (skill / "SKILL.md").is_file() and (skill / "references/workflow.md").is_file():
-            rows["forge://skills/" + name] = {"name": name, "paths": (skill / "SKILL.md", skill / "references/workflow.md")}
+    for name, paths in bundled_methods(root=root).items():
+        rows["forge://skills/" + name] = {"name": name, "paths": paths}
     return rows
 
 

@@ -1,5 +1,34 @@
 # Benchmarks and reproducible results
 
+## Exploratory model comparison · December 13, 2026
+
+One synthetic case covered a subtitle correction, two articles sharing an
+attribution and a revised CSV. A fresh session received the first session's
+structured handoff and a correction. All four conditions matched the 32
+expected fields across both sessions, including 15 citation fields.
+
+A second exercise tested two shuffled exports with 128 and 130 records,
+seven changed values and two additions. Every condition identified the
+changes, recomputed the total and located the largest increase. Times below
+measure one client call per condition on this second exercise.
+
+| Materials supplied to the model | Correct fields | Elapsed seconds |
+| --- | ---: | ---: |
+| Original inputs | 9/9 | 28.4 |
+| Inputs and method excerpts | 9/9 | 22.5 |
+| Inputs and local helper results | 9/9 | 7.5 |
+| Inputs, helper results and method excerpts | 9/9 | 8.8 |
+
+The evaluation requested `gpt-6-astra` in twelve separate Codex sessions
+with tools disabled. The evaluator supplied selected public instructions
+and outputs of local Python commands according to the condition. The model
+did not choose the methods or run the commands. These development fixtures used
+a predefined answer key. The second exercise was added after the initial
+tie. Local CSV preparation and comparison took about 0.04 seconds together,
+excluding human preparation. Order, caching and service latency can influence
+timing. These observations establish no repeatable speed or accuracy gain.
+The handoff was immediate. A delayed handoff between people remains untested.
+
 ## First-case and handoff observation - prepared November 11, 2026
 
 A bounded participant observation is prepared using an original, previously

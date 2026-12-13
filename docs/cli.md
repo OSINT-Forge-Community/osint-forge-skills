@@ -441,7 +441,7 @@ the fields, indexing, limits and interpretation of these offline commands.
 
 | Command | Required arguments | Result |
 | --- | --- | --- |
-| `plan` | `--kind one supported input kind` | Suggested skills and stop conditions; executes nothing |
+| `plan` | `--question`, `--goal`, `--kind` or `--request` | Suggested actions, missing methods and stop conditions |
 | `intake` | `--case`, `--manifest` | Explicit files with individual provenance; committed prefix retained on failure |
 | `record` | `--case`, `--input` | Append validated research/entity/relation/annotation JSON |
 | `upgrade` | `--case`, `--out` | Verified schema 4 copy of a schema 1, 2 or 3 case |
@@ -464,6 +464,40 @@ analysis after identity checks and a version probe. Omit it for fresh execution.
 No automatic cache, model call or tool installation is performed.
 
 ## Contextual planning and review
+
+Start with a short question in English or French. From the source checkout or
+a complete skill folder, run one of these examples.
+
+```bash
+python3 scripts/forge.py plan --question "Where does a video mention a planned opening?"
+python3 scripts/forge.py plan --question "Ces deux articles sont-ils indépendants ?"
+python3 scripts/forge.py plan --goal csv-impact --max-steps 5
+```
+
+| Explicit goal | Material | Suggested helper and its limits |
+| --- | --- | --- |
+| `transcript` | `media` | `transcript` locates supplied SRT/WebVTT cues. Listen separately to verify speech. |
+| `corroboration` | `documents` | `provenance` groups matching bytes and declared origins. Trace each article's assertion back to its source. |
+| `csv-impact` | `versions` | `record-impact` links changes to citations. Verify the key, check additions against totals and distinguish a correction from a later event. |
+
+The planner matches keywords in the supplied question only. Check
+`kind_source`, `goal_source` and the proposed action before using it. A clear
+material cue such as BODACC, Wayback or EVTX can also select a general route.
+If several objectives match, choose `--goal` explicitly. For ambiguous or
+unrecognized materials, supply `--kind`. Explicit kinds constrain suggestions.
+The same JSON fields are `question`, `goal` and `kinds`.
+
+The default budget returns four actions. A single material usually needs five
+to include the conclusion. `missing_skills` lists unavailable method guides
+for current actions or proposed roles. `missing_deferred_skills` covers guides
+needed only for deferred actions in this plan. A stopped plan requests none.
+An optional reference alone never triggers a warning. A listed helper remains
+an offline suggestion. No helper runs and no skill is installed by planning.
+
+The check looks for readable `SKILL.md` and `references/workflow.md` files
+in the selected bundle. A standalone skill can run the common commands even
+when the other guides are absent. Check the host for separately installed
+methods. Use the complete plugin if you need all sixteen guides together.
 
 Research helpers offer `pivots [--kind KIND]` and
 `queries --kind domain|organization|publication --value TEXT [--site DOMAIN]`.
@@ -533,9 +567,9 @@ read-only host tasks and one case writer. It launches no agents or collection.
 The JSON request also supports bounded `available`, `authorized` and
 `deferred_leads`. Missing input/capability/prerequisite states remain visible.
 
-For `media`, supply `--media-goal metadata|geolocation` or the JSON `media_goal`
-field. The planner preserves the question without inferring an objective from
-its wording. Omitting the goal returns `requires_media_goal: true` and an
+For `media`, supply `--media-goal metadata|geolocation|transcript` or the JSON
+`media_goal` field. Only a timed passage can be suggested from question cues.
+An unresolved media goal returns `requires_media_goal: true` and an
 `objective_gap` at media comparison. Metadata examination uses supplied fields
 and extraction context. Geolocation assigns visible-cue and scene comparison
 actions to `of-geolocation`. Neither action extracts or collects anything.

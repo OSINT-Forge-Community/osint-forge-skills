@@ -30,7 +30,7 @@
     {
       "name": "of-media-forensics",
       "title": "Triage media evidence",
-      "description": "Inspect media provenance, supplied metadata and visible inconsistencies. Use for image/video verification, EXIF review or image analysis; not for guaranteed AI detection or an authenticity verdict from absent metadata."
+      "description": "Check image and video evidence, EXIF and supplied SRT or WebVTT subtitles. Locate an exact passage with its time interval. Missing metadata cannot establish authenticity."
     },
     {
       "name": "of-document-triage",
@@ -70,7 +70,7 @@
     {
       "name": "of-version-compare",
       "title": "Compare document versions",
-      "description": "Compare supplied versions of pages or documents with evidence-linked changes. Use for changed statements, archived-page comparison or document revisions; not for live monitoring, reconstructing unavailable content or proving edit authorship."
+      "description": "Compare supplied pages, documents or CSV exports. Trace corrected records to affected claims, including dependent conclusions. Use for local revisions and archived pages. Edit authorship requires separate evidence."
     },
     {
       "name": "of-windows-artifacts",

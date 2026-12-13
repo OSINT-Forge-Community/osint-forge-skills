@@ -86,6 +86,15 @@ For a specific question, [install the matching skill](#install-in-your-ai-assist
 | When was a company notice published? | [`of-organization-research`](skills/of-organization-research/SKILL.md) | Match the SIREN in a BODACC export. Compare the publication date with the date of the act and flag missing records. |
 | Where does a video mention a planned opening? | [`of-media-forensics`](skills/of-media-forensics/SKILL.md) | Find the quoted passage and its time range in supplied SRT or WebVTT subtitles. Check the audio separately. |
 | Do two articles independently confirm a claim? | [`of-source-provenance`](skills/of-source-provenance/SKILL.md) | Trace both attributions to see whether they repeat one announcement. |
+| Which claims does a corrected CSV affect? | [`of-version-compare`](skills/of-version-compare/SKILL.md) | Follow changed cells to their conclusions. Check new rows against totals and claims about absence. |
+
+Ask the [offline planner](docs/cli.md#contextual-planning-and-review) from the
+source checkout or a complete skill folder. It suggests a method and lists
+missing guides for the current steps and the deferred conclusion.
+
+```bash
+python3 scripts/forge.py plan --question "Do two articles independently confirm a claim?"
+```
 
 [All 16 skills by task](#the-skills) · [Local commands](docs/cli.md) · [Guided demo](docs/demarrage.md)
 

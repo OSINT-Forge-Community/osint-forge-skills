@@ -34,6 +34,24 @@ case paths, evidence IDs, category names or excerpts.
 
 ## Plan the next useful check
 
+Start with the operator's question, for example
+`plan --question "Do two articles independently confirm a claim?"`.
+Confirm the suggestion. French and English keywords can suggest a material or
+one of three focused goals. Use `--goal` (JSON `goal`) to select one directly.
+
+| Goal | Method | Check |
+| --- | --- | --- |
+| `transcript` | `of-media-forensics` | Use `transcript` on supplied SRT or WebVTT. Read neighbouring cues and verify audio separately. |
+| `corroboration` | `of-source-provenance` | Use `provenance` for candidate groups. Trace each assertion to its origin, including any independently observed details. |
+| `csv-impact` | `of-version-compare` | Use `record-impact` after checking the key and scope. Review added rows against totals and absence claims. Distinguish corrections from later events. |
+
+If a question is unclear, supply a goal or material explicitly. Check
+`missing_skills` for current actions and proposed roles, then
+`missing_deferred_skills` for methods needed only in later steps. These checks
+cover readable method files in this bundle. Check the host separately before
+relying on a missing method. Availability does not imply the assistant used it.
+For a private handoff use `of-case-export` and verify a restored copy.
+
 `plan --kind organization` retains the short route. Repeat `--kind` only to
 represent genuinely ambiguous material. A request file supplies the question,
 capabilities declared by the operator, authorization already established and
@@ -52,10 +70,10 @@ Availability never authorizes installation, transmission or a broader question.
 Stop when the question is answered, the budget is exhausted or no remaining
 observation can distinguish the alternatives. Do not repeat established intake.
 
-For media, choose `--media-goal metadata` or `--media-goal geolocation`, or set
-`"media_goal":"metadata"` / `"media_goal":"geolocation"` in the JSON request.
-This field requires `media` among the kinds. The question is retained as context,
-not interpreted to choose a goal. Without a goal, `requires_media_goal` is true
+For media, choose `--media-goal metadata|geolocation|transcript` or set
+`media_goal` in JSON. Include `media` if specifying kinds. Subtitle cues can
+suggest `transcript`. Metadata and geolocation always require an explicit choice.
+Without a resolved goal, `requires_media_goal` is true
 and the media comparison has an `objective_gap` until the operator clarifies it.
 Metadata actions examine supplied fields and extraction limits. Geolocation
 actions use `of-geolocation` to examine visible cues and competing scenes.

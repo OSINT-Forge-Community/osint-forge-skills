@@ -53,7 +53,7 @@ or plugin manifest automatically enables MCP. Skill installation works alone.
 
 | Tool | Arguments | Result |
 | --- | --- | --- |
-| `forge_plan` | Required `question`, `kinds`. Optional action budget, declared capabilities, inputs and resume state | Concrete phased actions, prerequisites, deferred work and optional advisory specialist tasks |
+| `forge_plan` | Required `question`. Optional `goal`, `kinds`, action budget, declared capabilities, inputs and resume state | Concrete phased actions, missing methods, prerequisites, deferred work and optional advisory specialist tasks |
 | `forge_sources` | Optional `category` and either `jurisdiction` or `applicable_to` | Static dated source cards without availability checks |
 | `forge_pivots` | Optional `kind` | Six follow-up cards, or one selected card |
 | `forge_queries` | Required `kind`, `value`. Optional `site` | Three query strings without submitting them |
@@ -92,8 +92,17 @@ Deferred action IDs remain available as information about the stopped plan.
 Local CLI case plans additionally distinguish review tasks from material actions
 and retain full review counts; they are separate from MCP count-only summaries.
 
-For a `media` kind, set `media_goal` to `metadata` or `geolocation`. The goal is
-explicit, not inferred from the question. Without it, `requires_media_goal` is
+Try `{"question":"Do two articles independently confirm a claim?"}` to get
+an assertion-level provenance check. French and English keywords can suggest
+a material or a [focused goal](cli.md#contextual-planning-and-review).
+Specify `goal` (`transcript`, `corroboration` or `csv-impact`) to resolve
+competing goals and supply `kinds` when the material is unclear. Compare
+`missing_skills` and `missing_deferred_skills` with methods the host can
+provide separately. `skill_usage[].bundled` reports local guide availability.
+
+For a `media` kind, set `media_goal` to `metadata`, `geolocation` or
+`transcript`. Only timed subtitles can be suggested from the question.
+Without a resolved objective, `requires_media_goal` is
 true and media comparison returns `objective_gap`. Metadata and geolocation
 have distinct actions, with `of-geolocation` assigned to visible-cue and scene
 comparison work. Declared media comparison inputs require `selected_originals`,
@@ -144,7 +153,9 @@ category text. A local CLI plan may provide fuller private context.
 
 Use `resources/list` to discover the methods bundled in the selected installation,
 then `resources/read` with one listed URI. The source checkout offers all sixteen
-methods. A standalone skill offers its own complete method and shared guides.
+methods. A helper inside the complete OSINT Forge Skills plugin also checks
+the other named methods in that plugin. A standalone skill offers its own
+complete method and shared guides. Both method files must be readable UTF-8.
 Renaming the installed skill directory does not change its method URI.
 
 | URI | Bundled content |
