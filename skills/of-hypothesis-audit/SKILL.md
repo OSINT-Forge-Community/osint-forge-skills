@@ -34,6 +34,11 @@ Read [shared invariants](references/quick-reference.md) once per case and runtim
 
 ## Deliverable
 
+Use `hypothesis-matrix` to inspect declared tests. Review `off_grid` entries
+even when no active hypothesis remains. Use `source-impact` for an exclusion
+scenario and `record-impact` for changes between two keyed CSV exports.
+Keep conflicting review comments visible and assess each against its target.
+
 An evidence-to-hypothesis matrix, unresolved contradictions, revised conclusions and discriminating next steps.
 
 If evidence, a parser or verification is missing, describe the gap and the smallest useful export/acquisition request. Do not invent a result or expand collection to compensate.

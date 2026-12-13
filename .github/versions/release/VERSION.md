@@ -6,6 +6,20 @@ the platform convention; earlier three-part commit titles are not rewritten.
 The first entry advances the existing 0.2.0 product baseline for compatible
 features. Recording an entry does not publish a package or authorize a push.
 
+## 1.4.0.0 - 2026-12-13
+
+Summary: Trace CSV changes from individual citations to dependent claims.
+Highlight identity changes, differing text and organization conflicts, and
+keep retired hypothesis links and separate review comments visible.
+
+Threat impact: Check original excerpts before matching, preserve uncertain
+references for review and escape selected data in bounded private reports.
+
+Sovereignty impact: Users choose the local exports and identity fields.
+No evidence leaves the case and no claim is automatically revised.
+
+Local commit status: `verification-pending` until complete pre-push checks pass.
+
 ## 1.3.0.0 - 2026-12-13
 
 Summary: Compare CSV records, inspect hypothesis tests, simulate source

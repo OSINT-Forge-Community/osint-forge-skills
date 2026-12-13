@@ -3,6 +3,19 @@
 This independent four-part history starts with the adoption of platform
 versions. Earlier documentation changes have no retroactive platform version.
 
+## 0.3.9.0 - 2026-12-13
+
+Summary: Explain how to review changes to cited CSV cells, inspect differing
+text and page through organization conflicts in a private case.
+
+Threat impact: Document key reuse, incomplete citations, additions and limits
+of lexical scores to reduce mistaken conclusions.
+
+Sovereignty impact: Examples use selected local files and offline reports.
+Analysts retain control over every correction.
+
+Local commit status: `verification-pending` until complete pre-push checks pass.
+
 ## 0.3.8.0 - 2026-12-13
 
 Summary: Document offline comparisons, source impact, review previews and

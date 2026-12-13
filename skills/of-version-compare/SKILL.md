@@ -22,6 +22,12 @@ Read [shared invariants](references/quick-reference.md) once per case and runtim
 
 ## Deliverable
 
+For two supplied CSV exports with a stable key, follow the
+[record comparison workflow](references/workflow.md#compare-csv-exports).
+Use `record-impact` to review affected citations and dependencies. For near
+duplicates, use `similar-texts` to locate the first difference and verify
+the remaining text in both originals.
+
 For a supplied Wayback CDX JSON index, use `wayback-index` to select an exact URL
 and capture-date window before comparing separately supplied captures. Read
 [public export formats](references/source-workflows.md#supplied-public-exports-and-timed-transcripts).

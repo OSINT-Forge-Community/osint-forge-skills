@@ -246,20 +246,62 @@ exploration-report --case CASE --analysis analysis/changes.json=SHA256 --lang fr
 ```
 
 Replace `SHA256` with the first command's returned digest. Repeat `--analysis`
-for up to ten results from the same case state. The private HTML report shows
-the selected JSON with English or French headings. The selected files together
+for up to ten results from the same case state. The private HTML report offers
+English or French review sections and the full selected JSON. The selected files together
 and the final report must each fit within 4 MiB. Check for sensitive excerpts
 and comments before sharing.
 
 | Command | Options and interpretation |
 | --- | --- |
 | `compare-records` | Select two UTF-8 CSVs of at most 200,000 bytes each. The key must be unique and nonblank. Repeat `--column NAME` to compare specific fields. Values match exactly. An absent row only indicates a difference between the supplied files. |
-| `hypothesis-matrix` | Display up to 50 active hypotheses and 100 tests. Unrecorded links provide no evidence for or against a hypothesis. |
+| `record-impact` | [Trace CSV changes to claims](#trace-csv-changes-to-claims). Compare all columns and review additions separately. |
+| `hypothesis-matrix` | Display up to 50 active hypotheses and 100 tests. Check `off_grid` for tests whose hypothesis is no longer active. Unrecorded links provide no evidence for or against a hypothesis. |
 | `source-impact` | Repeat `--exclude E000001` to trace direct references and dependent claims. Confidence remains unchanged. |
-| `similar-texts` | Select 2–50 inputs with repeated `--evidence ID` or `--analysis analysis/FILE=SHA256` for derived text. Word overlap at or above `--threshold` (default 0.5) suggests passages to inspect. It cannot establish copying or agreement. |
-| `organization-candidates` | Repeat `--entity R000001` for current organizations. Review matching labels or identifiers within the same declared jurisdiction and check conflicting identifiers before drawing conclusions. No merge occurs. |
+| `similar-texts` | Select 2–50 inputs with repeated `--evidence ID` or `--analysis analysis/FILE=SHA256`. The top 100 pairs meeting `--threshold` (default 0.5) show the first difference in context. A score of 1 can hide a change from +50 to -50. Check `identical_text`, later edits and the originals. |
+| `organization-candidates` | Repeat `--entity R000001` for current organizations. Conflicting identifiers in the same declared jurisdiction appear first, with stable ID ordering. Compare `conflicts_shown` with `conflicts_total`. Repeat the same selection with `--offset` set to `next_offset` until it is null. Each page contains up to 100 pairs. No merge occurs. |
 | `review-package` | Supply `--author LABEL --comments FILE` with a JSON list such as `[{"target":"E000001","comment":"Check the date"}]`. The author is self-declared. |
-| `review-preview` | Supply `--input FILE` with the review package. Inspect changed, unknown or historical targets. No comments are imported. |
+| `review-preview` | Supply `--input FILE` with the review package. Inspect changed, unknown or historical targets. `repeated_targets` counts multiple comments on a target. Opposing comments remain in submission order. No comments are imported. |
+
+### Trace CSV changes to claims
+
+Use `source-impact` to simulate withdrawing an entire source. When a new
+export is available, use `record-impact` to prioritize claims that cite the
+left export. Select an exact, stable key and confirm both exports cover the
+same population. For example, two room registers might share a room ID while
+the site or capacity changes.
+
+```text
+record-impact --case CASE --left E000001 --right E000002 --key id --identity-field site --out CASE/analysis/impact.json
+exploration-report --case CASE --analysis analysis/impact.json=SHA256 --lang en --out CASE/reports/impact.html
+```
+
+Replace `SHA256` with the digest returned by `record-impact`. Both files
+must meet the `compare-records` limits and have the same header names.
+This operation compares every field. Optionally repeat `--identity-field`
+for up to eight distinct non-key columns. A changed identity field flags
+possible key reuse even when a quoted value is unchanged. With no identity
+fields, a reused key can go undetected. A changed label alone cannot establish
+a change of identity.
+
+The report groups active claims by the first applicable reason. It retains
+all recorded gaps, affected premises, support or contradiction roles, original
+and new record indexes, quoted fields and selected input hashes in the JSON.
+Indexes start at zero after the header, including for multiline CSV cells.
+
+- **Direct** means a cited value changed or its key is absent on the right.
+- **Manual** includes missing quotes, mismatches, unsupported or multirow
+  references, identity warnings and existing revision alerts. Only a verified
+  quote from one field of a single original CSV record qualifies for comparison.
+- **Dependent** follows affected premises through declared dependencies.
+  Historical claims stay available for tracing and are excluded from active counts.
+- **No change located** leaves the claim available for manual inspection.
+  Check additions, totals, absence claims, filters and missing context separately.
+
+No citation is moved. Neither the order of the inputs nor a matching excerpt
+establishes publication order or truth. For similar texts, `first_difference`
+and `excerpt_start` count Unicode code points from zero in each decoded text.
+The first difference is null for identical texts. Inspect the complete originals
+before drawing conclusions.
 
 ## Reports and sharing views
 

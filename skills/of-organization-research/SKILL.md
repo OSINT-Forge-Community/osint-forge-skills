@@ -22,6 +22,11 @@ Read [shared invariants](references/quick-reference.md) once per case and runtim
 
 ## Deliverable
 
+With current organization records, use `organization-candidates` with repeated
+`--entity` selectors. Inspect conflicting identifiers first. Repeat the
+selection with `--offset` set to each returned `next_offset` until null.
+Record unresolved conflicts and differences in jurisdiction without merging.
+
 For a supplied BODACC JSON export, use `bodacc-history --siren SIREN`. Read
 [public export formats](references/source-workflows.md#supplied-public-exports-and-timed-transcripts).
 Keep publication dates separate from effective dates. Cite the notice ID and

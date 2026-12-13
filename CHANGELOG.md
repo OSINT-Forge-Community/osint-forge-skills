@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased - review claims affected by CSV changes
+
+- Follow changed CSV cells through citations and dependent claims. Flag
+  possible key reuse with selected identity fields and inspect additions.
+- Review the first differing text in context, see conflicts before paging
+  organization matches and keep tests visible after a hypothesis is retired.
+- Read opposing comments together and inspect priorities in the private
+  English or French [exploration report](docs/cli.md#trace-csv-changes-to-claims).
+
 ## Unreleased - offline exploration and review
 
 - Compare keyed CSV records, inspect hypothesis tests and trace which claims

@@ -209,16 +209,21 @@ def parser() -> argparse.ArgumentParser:
     compare.add_argument("--left-sha256")
     compare.add_argument("--right-sha256")
     compare.add_argument("--out", required=True)
-    for name in ("compare-records", "hypothesis-matrix", "source-impact", "review-package",
+    for name in ("compare-records", "record-impact", "hypothesis-matrix", "source-impact", "review-package",
                  "review-preview", "similar-texts", "organization-candidates", "exploration-report"):
         child = commands.add_parser(name, help="Bounded offline exploration; no automatic case changes")
         child.add_argument("--case", required=True)
         child.add_argument("--out", required=True)
-        if name == "compare-records":
+        if name in ("compare-records", "record-impact"):
             child.add_argument("--left", required=True)
             child.add_argument("--right", required=True)
             child.add_argument("--key", required=True)
-            child.add_argument("--column", action="append")
+            if name == "compare-records":
+                child.add_argument("--column", action="append")
+            else:
+                child.description = "Review claims citing the left CSV against the right CSV by stable key."
+                child.add_argument("--identity-field", action="append", default=[],
+                                   help="Flag changes to this identity field even if the quoted cell is unchanged (repeat up to 8 times)")
         elif name == "source-impact":
             child.add_argument("--exclude", action="append", required=True)
         elif name == "review-package":
@@ -232,6 +237,7 @@ def parser() -> argparse.ArgumentParser:
             child.add_argument("--threshold", type=float, default=0.5)
         elif name == "organization-candidates":
             child.add_argument("--entity", action="append", required=True)
+            child.add_argument("--offset", type=int, default=0, help="Start of the next page of up to 100 pairs")
         elif name == "exploration-report":
             child.add_argument("--analysis", action="append", required=True, help="Case-relative path=SHA256")
             child.add_argument("--lang", choices=("en", "fr"), default="en")
@@ -341,7 +347,7 @@ def correlate(case: str, paths: list[str]) -> dict:
 def dispatch(args) -> dict:
     command = args.command
     from . import exploration
-    exploration_commands = {"compare-records", "hypothesis-matrix", "source-impact", "review-package",
+    exploration_commands = {"compare-records", "record-impact", "hypothesis-matrix", "source-impact", "review-package",
                             "review-preview", "similar-texts", "organization-candidates", "exploration-report"}
     if command in exploration_commands:
         def analysis_selector(value):
@@ -359,6 +365,8 @@ def dispatch(args) -> dict:
             return {"status": "written", "sha256": digest(data), "language": args.lang}
         if command == "compare-records":
             value = exploration.compare_records(args.case, args.left, args.right, args.key, args.column)
+        elif command == "record-impact":
+            value = exploration.record_impact(args.case, args.left, args.right, args.key, args.identity_field)
         elif command == "hypothesis-matrix":
             value = exploration.hypothesis_matrix(args.case)
         elif command == "source-impact":
@@ -368,7 +376,7 @@ def dispatch(args) -> dict:
         elif command == "review-preview":
             value = exploration.review_preview(args.case, exploration.strict_json(read_bytes(args.input, MAX_JSON)))
         elif command == "organization-candidates":
-            value = exploration.organization_candidates(args.case, args.entity)
+            value = exploration.organization_candidates(args.case, args.entity, args.offset)
         else:
             selectors = [{"evidence_id": e} for e in args.evidence]
             selectors.extend({"analysis": n, "sha256": h} for n,h in map(analysis_selector, args.analysis))
