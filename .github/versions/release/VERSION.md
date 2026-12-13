@@ -6,6 +6,21 @@ the platform convention; earlier three-part commit titles are not rewritten.
 The first entry advances the existing 0.2.0 product baseline for compatible
 features. Recording an entry does not publish a package or authorize a push.
 
+## 1.5.0.0 - 2026-12-13
+
+Summary: Trace claims through sources, citations and dated relations in private
+reports. Review exclusions, hypotheses, event tracks, text edits, image regions
+and changes since an earlier checkpoint.
+
+Threat impact: Keep evidence inert, bind selected files to their digests and
+reject invalid regions or mismatched journal prefixes. Simulations retain
+contrary evidence and do not alter recorded assessments.
+
+Sovereignty impact: All review features work offline with local files and
+standard-library Python. The interactive report loads no external resources.
+
+Local commit status: `verification-pending` until complete pre-push checks pass.
+
 ## 1.4.0.0 - 2026-12-13
 
 Summary: Trace CSV changes from individual citations to dependent claims.

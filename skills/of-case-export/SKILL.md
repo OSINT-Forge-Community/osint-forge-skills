@@ -32,6 +32,11 @@ Read [shared invariants](references/quick-reference.md) once per case and runtim
 
 5. Only then use `export --mode public --view NEW_VIEW --approved-sha256 DIGEST`. Do not approve on the human's behalf; changed bytes require renewed review. Deliver locally unless publication was separately authorized.
 
+For a private handoff, compare the current records with a saved review
+baseline. Include unresolved objections and indicate which analyses were
+checked separately. Keep interactive HTML out of public views.
+See [visual review](references/recipes.md#visual-review).
+
 ## Deliverable
 
 A verified private handoff or explicitly reviewed public bundle, with sharing and integrity limits.

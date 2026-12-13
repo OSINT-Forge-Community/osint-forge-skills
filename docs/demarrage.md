@@ -190,3 +190,32 @@ shows dependent conclusions needing review, declared coverage gaps and an
 intentionally mismatched quote. Run `review-queue --case cases/assurance-demo/case`
 through your environment's helper to see the next checks. The
 [planning and review guide](../shared/assurance-workflows.md) explains the results.
+
+## Inspect a shared source at Dock 7
+
+Use a fresh destination in an existing local directory. From a checkout or
+a complete plugin, run the following command. On Windows use `py -3` in
+place of `python3`.
+
+```bash
+python3 examples/visual_review_demo.py --out dock-review
+```
+
+Open `dock-review/case/reports/report.en.html` or `report.fr.html` locally.
+The interface is bilingual. Original excerpts and the fictional analyst's
+notes keep their own language.
+
+1. In **Relations**, focus `C000001`. Three publications name Harbor Bulletin.
+   Select **Read citations** to check each attribution against the stored text.
+2. Return to **Relations** and simulate removing the group. The first claim
+   loses all three supports. The third claim still cites the log but relies
+   on the first. Restore all files to clear the simulation.
+3. In **Timeline**, find the log entry at 08:05 UTC. The planned 09:00 has no
+   time zone. The subtitle interval belongs to its own media track. Which
+   record would establish the actual closure?
+4. In **Hypotheses and tests**, follow the blocked test. Inspect the two
+   versions of the notice and the annotated region of a synthetic PNG.
+
+For a fixed comparison, open `exploration.en.html` or `exploration.fr.html`
+in the same directory. It contains the saved scenario and test matrix without
+JavaScript. See [visual review options](cli.md#visual-case-review).

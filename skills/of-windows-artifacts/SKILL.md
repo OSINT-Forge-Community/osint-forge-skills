@@ -20,6 +20,10 @@ Read [shared invariants](references/quick-reference.md) once per case and runtim
 4. Interpret each event according to its artifact semantics. Distinguish logon, execution traces, inventory, file metadata and user interaction; no single artifact proves identity or intent.
 5. Correlate only supported event analyses, inspect contradictions and record coverage gaps. Export normalized events with `export-events` if requested, retaining the reported omissions and original analyses.
 
+Use timeline filters with the selected event exports. Check the original time,
+record reference and export gaps before relating events across systems.
+See [visual review](references/recipes.md#visual-review).
+
 ## Deliverable
 
 A private evidence-linked analysis with precise references, unresolved gaps and

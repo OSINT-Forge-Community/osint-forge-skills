@@ -303,6 +303,58 @@ and `excerpt_start` count Unicode code points from zero in each decoded text.
 The first difference is null for identical texts. Inspect the complete originals
 before drawing conclusions.
 
+## Visual case review
+
+[Try the Dock 7 example](demarrage.md#inspect-a-shared-source-at-dock-7)
+or create a private report from your current case.
+
+```text
+report --case CASE --format html --lang fr --input analysis/events.json
+review-baseline --case CASE --out CASE/analysis/before.json
+report --case CASE --format html --lang fr --baseline analysis/before.json=SHA256 --compare E000001 E000002 --replace
+```
+
+Select a claim to trace its incoming and outgoing links. A citation opens
+the stored passage with its locator and check status. Check the original
+piece before relying on an excerpt. Files grouped by identical bytes or a
+declared label are distinct from citation-level attribution. A shared origin
+can explain repeated reporting. Check possible reuse and conflicting
+attributions manually. The graph does not infer a copying direction.
+
+Simulate excluding single files or a group of cited files. The list
+includes historical claims, removed objections and dependent premises.
+A group excludes the **entire files**, even if they contain unrelated
+observations. Reset the simulation with **Keep all**. No confidence, record
+or source is edited. To retain an explicit set of exclusions or a test
+matrix, use the [offline exploration commands](#offline-exploration).
+
+The timeline groups UTC instants separately from calendar dates, relative
+media intervals and records without a reliable offset. Select a UTC bar to
+open the first event in that interval. Filter the list by time type or
+agent role. Check the original timestamps, record indices and export gaps.
+Historical entity links retain their declared validity dates.
+
+The following options apply to HTML only. Replace each `SHA256` with the
+digest of the selected file. Use new paths for analyses.
+
+- `--baseline analysis/before.json=SHA256` compares the current journals
+  with the earlier checkpoint from `review-baseline`. The checkpoint stores
+  counts and hashes. The case metadata and earlier journal prefixes must
+  still match. Changes to standalone analyses and reports are outside its scope.
+- `--compare LEFT RIGHT` shows changed text blocks and original line numbers.
+  Choose each input as an evidence ID or `analysis/FILE=SHA256` for extracted
+  text. The same size and line limits as `compare` apply. Long or complex edits
+  are highlighted as whole blocks. Ordering is selected by the analyst.
+- `--regions analysis/regions.json=SHA256` selects a private list of PNG
+  annotations. Use the [region format and optional transcript association](../shared/review-workflows.md#private-local-viewer).
+  The diagram uses original pixel coordinates and header dimensions. It
+  does not render embedded files or verify that an image came from a video.
+
+The baseline and region files belong directly inside `CASE/analysis/`.
+A changed selector digest or a mismatched baseline stops generation.
+Recheck the original files before selecting a new digest. Keep HTML and
+annotations private. Use a separately reviewed text view for public sharing.
+
 ## Reports and sharing views
 
 ```text
@@ -403,8 +455,8 @@ the fields, indexing, limits and interpretation of these offline commands.
 `report --format html` writes the fixed private report path; repeat
 `--input analysis/events.json` for up to 20 selected event analyses (5,000 events
 total). `--lang en` is default; FR translates interface labels, not evidence.
-The diagram displays at most 150 nodes and 500 edges; larger graphs remain
-available in the complete graph export and relation list. All HTML is bounded
+The [focused diagram](#visual-case-review) shows up to twelve links in each
+direction. All links remain available in the graph export and relation list. All HTML is bounded
 to 4 MiB. No network resource or external library is loaded.
 
 `tool-run --reuse analysis/previous.json` explicitly reuses a compatible previous

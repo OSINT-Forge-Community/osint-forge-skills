@@ -32,6 +32,11 @@ Read [shared invariants](references/quick-reference.md) once per case and runtim
 
 5. Record gaps and conclusions with E IDs. Request structured exports for raw logs or binary EVTX the helper does not parse.
 
+Use the timeline tracks to compare UTC instants separately from calendar
+dates, media intervals and undated records. Inspect the original timestamp at
+each reference.
+See [visual review](references/recipes.md#visual-review).
+
 ## Deliverable
 
 A timeline with original time values, justified UTC conversions and an explanation of gaps.

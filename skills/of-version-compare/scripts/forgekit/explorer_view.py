@@ -6,6 +6,7 @@ import json
 
 from .safeio import ForgeError, MAX_JSON, checkpoint, require
 from .viewer import STYLE, escaped
+from .visual_review import impact, matrix
 
 
 HEADINGS = {
@@ -134,10 +135,25 @@ def _highlights(value, fr):
     kind = value["analysis_type"]
     if kind == "record_impact":
         yield from _impact(value, fr)
-    elif kind == "hypothesis_matrix":
-        for test in value.get("off_grid", []):
-            yield ('<p class="privacy">' + ("Test à revoir hors matrice" if fr else "Review test outside the active matrix")
-                   + f' · {escaped(test["test_id"])} · {escaped(test["hypothesis"])} → {escaped(test["current_hypothesis"])}</p>')
+    elif kind in ("hypothesis_matrix", "source_impact"):
+        def tr(en, french):
+            return french if fr else en
+        if kind == "hypothesis_matrix":
+            yield matrix(value, tr) or tr("No recorded hypotheses or tests.", "Aucune hypothèse ni aucun test enregistré.")
+        else:
+            yield from impact(value, tr)
+    elif kind == "record_comparison":
+        for row in value["changes"]:
+            checkpoint()
+            yield f'<article class="entry"><h3>{escaped(value["key"])} · {escaped(row["key"])}</h3>'
+            for cell in row["cells"]:
+                before, after = (escaped(cell[k], MAX_JSON) if cell[k] is not None else
+                                 ("Absente" if fr else "Absent") for k in ("before", "after"))
+                yield (f'<h4>{escaped(cell["column"])}</h4><div class="versions">'
+                       f'<div><del>{before}</del></div><div><ins>{after}</ins></div></div>')
+            yield '</article>'
+        if not value["changes"]:
+            yield "Aucun écart observé." if fr else "No changes observed."
     elif kind == "similar_texts":
         yield '<p class="privacy">' + ("Un score de 1 peut masquer un signe différent. Vérifiez aussi la suite." if fr else
                                       "A score of 1 can hide a changed sign. Check later edits too.") + '</p>'
@@ -202,8 +218,7 @@ def render_exploration(values, title, language="en"):
                 write(chunk)
         except (KeyError, AttributeError, IndexError, TypeError) as exc:
             raise ForgeError("INVALID_EXPLORATION_ANALYSIS") from exc
-        expand = value["analysis_type"] in ("record_comparison", "source_impact", "hypothesis_matrix")
-        write(f'<details{" open" if expand else ""}><summary>{"Données complètes" if fr else "Full data"}</summary><pre>')
+        write(f'<details><summary>{"Données complètes" if fr else "Full data"}</summary><pre>')
         for chunk in encoder.iterencode(value):
             write(escaped(chunk, MAX_JSON))
         write('</pre></details></div></section>')

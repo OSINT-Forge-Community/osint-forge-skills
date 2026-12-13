@@ -30,3 +30,12 @@ organization or investigation is represented. It deliberately records one wrong
 excerpt so the check can display a mismatch; the fixture is not a product bug.
 All outputs are scripted helper results, not a model investigation or proof of
 general injection resistance. No network or external dataset is used.
+
+## Dock 7 visual review
+
+The December 2026 visual_review_demo.py example combines the three original
+article fixtures and the supplied fictional event log with synthetic text
+versions, organization records, agent events, captions and a generated
+grayscale test pattern. The attribution groups, image region, cue link and
+analyst judgments were scripted for this example. No external data or media
+is needed. See the [walkthrough](../docs/demarrage.md#inspect-a-shared-source-at-dock-7).

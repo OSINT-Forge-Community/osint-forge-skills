@@ -32,6 +32,11 @@ Read [shared invariants](references/quick-reference.md) once per case and runtim
 
 5. Record the bounded conclusion with `claim`, including supporting and contradicting pieces and the next source that could change it.
 
+Follow shared attributions to each citation. Simulate excluding the selected
+files and check which claims lose direct support or a premise. Similar wording
+alone cannot establish a shared origin.
+See [visual review](references/recipes.md#visual-review).
+
 ## Deliverable
 
 A source-origin map, supported attribution links and the effect of unresolved independence on the examined claims.

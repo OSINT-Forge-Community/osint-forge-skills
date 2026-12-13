@@ -32,6 +32,10 @@ Read [shared invariants](references/quick-reference.md) once per case and runtim
 
 5. Record bounded inferred/unconfirmed claims with contradictions. Explain the next observation that would strengthen a candidate link.
 
+Follow a claim to its citations and premises. Simulate removing a shared
+source and inspect affected conclusions and lost objections separately.
+See [visual review](references/recipes.md#visual-review).
+
 ## Deliverable
 
 Candidate links, supporting references, rejected matches and attribution limits.

@@ -133,3 +133,43 @@ python3 scripts/forge.py verify-export --archive /tmp/forge-recipe-01/exports/ha
 The private archive contains original evidence. For exact-view public sharing,
 read the [sharing contract](case-contract.md#sharing-and-portability). An empty
 review queue is not a truth, completeness or publication-readiness verdict.
+
+## Visual review
+
+For private HTML, run the relevant commands in a complete skill folder.
+Use your actual case paths and IDs. A report without any options already shows
+the recorded links, assertion origins, hypotheses, tests and citations.
+
+```bash
+python3 scripts/forge.py report --case CASE --format html --lang fr
+python3 scripts/forge.py review-baseline --case CASE --out CASE/analysis/before.json
+```
+
+Open `CASE/reports/report.fr.html` locally. Focus a claim, check its exact
+citation and look for a common attributed source. A group may include several
+articles repeating one assertion. Check for other evidence in each file before
+simulating withdrawal of the entire group. The impact list follows declared
+premises and preserves lost objections separately. Check the original passages
+and record any correction through the normal review workflow.
+
+For a reproducible, script-free handoff, save a simulation and matrix from
+the same case state. Substitute each command's returned SHA-256 below.
+
+```bash
+python3 scripts/forge.py source-impact --case CASE --exclude E000001 --exclude E000002 --out CASE/analysis/excluded.json
+python3 scripts/forge.py hypothesis-matrix --case CASE --out CASE/analysis/grid.json
+python3 scripts/forge.py exploration-report --case CASE --analysis analysis/excluded.json=EXCLUSION_SHA256 --analysis analysis/grid.json=GRID_SHA256 --lang fr --out CASE/reports/scenario.html
+```
+
+After further review, select only relevant options in this example. Use
+`--replace` only when replacing the previous generated report is intended.
+
+```bash
+python3 scripts/forge.py report --case CASE --format html --lang fr --baseline analysis/before.json=BASELINE_SHA256 --input analysis/events.json --compare E000001 E000002 --replace
+```
+
+The baseline covers registered evidence, claims and review records. Changes
+to separate analysis files require their own checks. Compare only text inputs,
+including derived text selected as `analysis/FILE=SHA256`. Repeat `--input` for
+event files. Read [timeline and image review](review-workflows.md#private-local-viewer)
+before aligning observations. Keep the report private.

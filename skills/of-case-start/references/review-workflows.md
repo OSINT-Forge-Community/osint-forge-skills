@@ -112,6 +112,35 @@ JavaScript all rows remain visible and interactive controls are disabled. The
 HTML is a private review artifact, not a minimized public view. Use the Markdown
 prepare-share/export procedure for public sharing.
 
+The interactive diagram shows up to twelve incoming and twelve outgoing
+links around the selected record. Open the complete list for all edges.
+Follow a record link to reveal its entry even if a filter hid it. The
+simulation includes historical premises and excludes whole files in memory.
+Use [visual review](recipes.md#visual-review) to save an explicit scenario.
+An origin label applies only where declared. Repeated labels and matching
+bytes call for review of possible reuse. Neither establishes independence.
+
+The UTC overview groups events into time bins. Select a bar to inspect its
+first record. The list also distinguishes publication and event dates, media
+intervals and times without a usable offset. A track filter changes the list.
+An agent result remains a reported outcome. Inspect the source call and gaps.
+
+For optional image regions, put a JSON array directly in `CASE/analysis/`.
+Use `--regions analysis/regions.json=SHA256` with the exact file digest.
+Each entry uses the registered PNG hash, its header dimensions and a rectangle
+in pixels from the top left before rotation. Supply up to 64 entries. The
+report draws a schematic and never decodes or embeds the original image.
+
+```json
+[{"evidence_id":"E000001","sha256":"PNG_SHA256","width":640,"height":360,"xywh":[120,80,40,60],"note":"Printed sign"}]
+```
+
+Replace all example values. To associate a still with a supplied transcript,
+add `"transcript":"analysis/cues.json=CUES_SHA256"`, `"start_ms":1000` and
+`"end_ms":12000` to that object. Select the same file with `--input analysis/cues.json`.
+Use complete cue boundaries and excerpts up to 2,000 characters. Verify the
+analyst-declared association independently. A new crop needs a new reference.
+
 ## Captures and version changes
 
 `capture --case CASE --evidence E000001 --format mhtml

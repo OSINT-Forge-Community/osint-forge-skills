@@ -32,6 +32,11 @@ Read [shared invariants](references/quick-reference.md) once per case and runtim
 
 5. Record claims as observed, inferred or unconfirmed with a rationale, E references and precise locators when available. Use `--supersedes` for corrections; retain contrary evidence and research limitations. Give the smallest next observation that would discriminate between candidates. State the expected result for each candidate and explain why the observation separates them. If it does not, narrow the question or mark the test as non-discriminating.
 
+Use the visual matrix to distinguish blocked tests, contradictory results and
+missing links. Follow test IDs to predictions and observations before revising
+a hypothesis.
+See [visual review](references/recipes.md#visual-review).
+
 ## Deliverable
 
 Use `hypothesis-matrix` to inspect declared tests. Review `off_grid` entries

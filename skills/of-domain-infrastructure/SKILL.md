@@ -32,6 +32,11 @@ Read [shared invariants](references/quick-reference.md) once per case and runtim
 
 5. Register captures and record claims with E references. Describe stale or missing data; do not silently scan ports, brute-force subdomains or add enrichment services.
 
+Use the dated entity and relation view for supplied records. Inspect
+historical endpoints and validity ranges before describing a current
+association.
+See [visual review](references/recipes.md#visual-review).
+
 ## Deliverable
 
 A dated infrastructure inventory, candidate relationships and attribution limits.

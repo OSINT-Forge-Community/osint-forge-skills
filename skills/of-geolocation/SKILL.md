@@ -32,6 +32,11 @@ Read [shared invariants](references/quick-reference.md) once per case and runtim
 
 5. Deliver a supported region or public landmark, or retain several candidates. State which detail could resolve uncertainty.
 
+When a visual clue matters, identify its pixel region on the registered PNG
+before rotation. Link the observation to the candidate test and check for
+cropping or mirroring before comparing views.
+See [visual review](references/recipes.md#visual-review).
+
 ## Deliverable
 
 Candidate locations, evidence-linked visual constraints, verified matches and justified precision.

@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased - visual case review
+
+- Follow claims to their citations, inspect shared origins and simulate
+  removing sources without changing the case.
+- Explore event tracks, validity dates and hypothesis tests. Review changed
+  text, annotated image regions and records added since a saved checkpoint.
+- Try the [Dock 7 walkthrough](docs/demarrage.md#inspect-a-shared-source-at-dock-7)
+  locally in English or French.
+
 ## Unreleased - review claims affected by CSV changes
 
 - Follow changed CSV cells through citations and dependent claims. Flag

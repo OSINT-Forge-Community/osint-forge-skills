@@ -9,7 +9,10 @@ import json
 from .casefiles import load_case, verify
 from .exchange import graph
 from .review import checked_analysis, current, records
-from .safeio import MAX_JSON, MAX_RECORDS, require, visible
+from .safeio import MAX_JSON, MAX_RECORDS, require
+from . import visual_assets, visual_review as visuals
+from .visual_review import escaped
+from .report_options import changes_since, compare_selected, region_notes
 from .timestamps import timestamp
 from .assurance import check_citations, coverage, dependency_status, report_review, review_messages
 from .snapshot import read_operation
@@ -52,8 +55,8 @@ STYLE = """:root{color-scheme:light;--bg:#f3f5f7;--surface:#fff;--soft:#eef3f4;-
 """
 
 
-def escaped(value, limit=8000):
-    return html.escape(visible(value, limit), quote=True)
+STYLE += visual_assets.STYLE
+SCRIPT += visual_assets.SCRIPT
 
 
 def badge(value, labels, tone=""):
@@ -61,7 +64,7 @@ def badge(value, labels, tone=""):
 
 
 @read_operation
-def render_html(case, language="en", analyses=None):
+def render_html(case, language="en", analyses=None, *, baseline=None, compare=None, regions=None):
     require(language in ("en", "fr"), "UNSUPPORTED_LANGUAGE")
     verify(case)
     root, info, evidence, claims = load_case(case)
@@ -69,7 +72,16 @@ def render_html(case, language="en", analyses=None):
     replaced = {row.get("supersedes") for row in claims + ledger}
     replaced.update(row["id"] for row in ledger if row.get("retired"))
     from .investigation import investigation_status
-    test_statuses = {row["id"]: row for row in investigation_status(ledger)["tests"]}
+    investigation = investigation_status(ledger)
+    test_statuses = {row["id"]: row for row in investigation["tests"]}
+    origins = {}
+    for entry in investigation["origins"]:
+        origins.setdefault((entry["claim_id"], entry["citation_index"]), []).append(entry)
+    fr = language == "fr"
+
+    def tr(en, french):
+        return french if fr else en
+
     statuses = dependency_status(claims, ledger)
     citation_checks = check_citations(case)
     citations_by_claim = {}
@@ -92,19 +104,29 @@ def render_html(case, language="en", analyses=None):
         entries.append((row["id"], row["kind"], state, text, row))
     paths = analyses or []
     require(len(paths) <= 20 and len(set(paths)) == len(paths), "INVALID_TIMELINE_INPUTS")
-    events = []
+    events, gaps, transcripts = [], [], {}
     for path in paths:
         data, fingerprint = checked_analysis(root, path, evidence)
         rows = data.get("events")
         require(isinstance(rows, list), "EVENT_ANALYSIS_REQUIRED")
+        if data.get("analysis_type") == "timed_transcript":
+            transcripts[path, fingerprint] = data
+        if data.get("analysis_type") == "agent_events":
+            require(isinstance(data.get("gaps", []), list), "INVALID_AGENT_EVENTS")
+            for gap in data.get("gaps", []):
+                require(isinstance(gap, dict) and len(gaps) < MAX_RECORDS, "INVALID_AGENT_EVENTS")
+                gaps.append((path, gap.get("record_index"), gap.get("code")))
         for row in rows:
             require(isinstance(row, dict) and row.get("evidence_id") == data["input"]["evidence_id"]
                     and type(row.get("record_index")) is int and row["record_index"] >= 0, "INVALID_EVENT_REFERENCE")
-            require(isinstance(row.get("time_status", "unknown"), str)
+            require((row.get("utc") is None or isinstance(row["utc"], str))
+                    and isinstance(row.get("time_status", "unknown"), str)
                     and 0 < len(row.get("time_status", "unknown")) <= 100
                     and (row.get("utc") is None or timestamp(row["utc"])["time_status"] == "normalized"),
                     "INVALID_EVENT_TIMESTAMP")
-            events.append({**row, "analysis": path, "analysis_sha256": fingerprint})
+            events.append({**row, "utc": timestamp(row.get("utc"))["utc"],
+                           "time_status": row.get("time_status", "unknown"),
+                           "analysis": path, "analysis_sha256": fingerprint})
             require(len(events) <= MAX_RECORDS, "TOO_MANY_EVENTS")
     events.sort(key=lambda row: (row.get("utc") is None,
                                 datetime.fromisoformat(row["utc"]) if row.get("utc") else datetime.max.replace(tzinfo=timezone.utc)))
@@ -112,12 +134,9 @@ def render_html(case, language="en", analyses=None):
         notes = annotations.get((row["analysis"], row["analysis_sha256"], row["record_index"]), [])
         identifier = f"{row['evidence_id']}:{row['record_index']}"
         entries.append((identifier, "event", row.get("time_status", "unknown"),
-                        str(row.get("utc") or row.get("original_timestamp") or "?") + " | "
+                        visuals.event_time(row, tr) + " | "
                         + str(row.get("event", row.get("title", ""))) + " | "
                         + " ".join(tag for note in notes for tag in note["tags"]), {**row, "annotations": notes}))
-    fr = language == "fr"
-    def tr(en, french):
-        return french if fr else en
     kinds = {"claim":tr("Claim", "Conclusion"), "evidence":tr("Evidence", "Pièce"),
              "research":tr("Research", "Recherche"), "entity":tr("Entity", "Entité"),
              "relation":tr("Relation", "Relation"), "annotation":tr("Annotation", "Annotation"),
@@ -142,6 +161,8 @@ def render_html(case, language="en", analyses=None):
         ("supported", "Supported", "Appuyée"), ("rejected", "Rejected", "Écartée"),
         ("unresolved", "Unresolved", "Non résolue"), ("planned", "Planned", "Prévu"),
         ("blocked", "Blocked", "Bloqué"), ("inconclusive", "Inconclusive", "Non concluant"),
+        ("explicit_utc", "UTC capture", "Capture UTC"), ("date_only", "Calendar date", "Date civile"),
+        ("media_relative", "Media interval", "Intervalle du média"),
         ("retired", "Withdrawn", "Retiré"))}
     title = tr("Case review", "Relecture du dossier")
     notice = tr("Private case. Analyst-supplied references and relations; authenticity and relevance are not established. "
@@ -149,12 +170,18 @@ def render_html(case, language="en", analyses=None):
                 "Dossier privé. Références et relations déclarées par l'analyste ; authenticité et pertinence non établies. "
                 "Les données sont affichées comme texte. Aucun accès réseau. Chronologies : uniquement les analyses sélectionnées.")
     rows_html = []
+    row_bytes = 0
+    event_number = 0
     for identifier, kind, state, text, details in entries:
         historical = identifier in replaced
-        checks = details.get("citation_checks", [])
+        checks = details["citation_checks"] if kind == "claim" else []
         citation_missing = kind == "claim" and not details.get("citations")
         citation_issue = citation_missing or any(item["status"] in ("mismatch", "unverifiable") for item in checks)
-        uncertain = kind == "event" and details.get("utc") is None
+        uncertain = kind == "event" and details.get("utc") is None and state not in ("media_relative", "date_only")
+        anchor = identifier
+        if kind == "event":
+            anchor = f"event-{event_number}"
+            event_number += 1
         context = []
         if kind == "claim":
             context.append(f'<strong>{tr("Analyst confidence", "Confiance déclarée")}</strong>: '
@@ -165,6 +192,8 @@ def render_html(case, language="en", analyses=None):
                     context.append(f'<strong>{label}</strong>: {escaped(", ".join(details[key]))}')
         if kind == "event":
             context.append(escaped(details["analysis"]))
+            if details.get("original_timestamp"):
+                context.append(tr("Original time", "Heure d’origine") + " · " + escaped(details["original_timestamp"]))
             context.extend(escaped(note["note"]) for note in details["annotations"])
         if details.get("rationale"):
             context.append(escaped(details["rationale"]))
@@ -175,8 +204,13 @@ def render_html(case, language="en", analyses=None):
                     ("origin_group", "Upstream origin", "Origine amont"), ("relationship", "Origin relationship", "Relation d'origine")):
                 if key in details:
                     context.append(f'<strong>{tr(en, french)}</strong>: {escaped(details[key])}')
+        if kind == "claim" and checks:
+            context.append(f'<a href="#cite-{identifier}-0">{tr("Read citations", "Voir les citations")}</a>')
+        if kind == "claim" and details.get("time_context"):
+            context.append(visuals.time_fields(details["time_context"], tr)[3:])
         reason_html = []
-        for reason in details.get("review", {}).get("reasons", []):
+        review = details["review"] if kind == "claim" else {}
+        for reason in review.get("reasons", []):
             if reason["kind"] == "claim_revised":
                 message = f'{tr("Revised premise", "Prémisse corrigée")}: {" → ".join(reason["path"])}; '
                 message += f'{tr("replacement", "remplacement")}: {reason["replacement"]}'
@@ -189,7 +223,7 @@ def render_html(case, language="en", analyses=None):
         if citation_missing:
             check_badges = f'<span class="badge warn">{tr("Precise citation missing", "Citation précise absente")}</span>'
         tone = "warn" if state in ("needs_review", "partial", "not_searched", "unavailable") or uncertain else ""
-        rows_html.append(f'<tr data-kind="{kind}" data-historical="{str(historical).lower()}" '
+        rows_html.append(f'<tr id="row-{anchor}" data-kind="{kind}" data-historical="{str(historical).lower()}" '
                          f'data-review="{str(state == "needs_review").lower()}" data-citation="{str(citation_issue).lower()}" '
                          f'data-uncertain="{str(uncertain).lower()}"><td class="record-id">{escaped(identifier)}'
                          + (f'<span class="history-label">{tr("Historical", "Historique")}</span>' if historical else '')
@@ -199,6 +233,8 @@ def render_html(case, language="en", analyses=None):
                          + (f'<div class="record-context">{check_badges}</div>' if check_badges else '')
                          + f'<details class="raw-record"><summary>{tr("Recorded details", "Détails enregistrés")}</summary>'
                          f'<pre>{escaped(json.dumps(details, ensure_ascii=False, indent=2), MAX_JSON)}</pre></details></td></tr>')
+        row_bytes += len(rows_html[-1].encode())
+        require(row_bytes <= MAX_JSON, "REPORT_TOO_LARGE")
     declared = coverage(ledger)
     coverage_cards = []
     for requirement in declared["requirements"]:
@@ -214,13 +250,16 @@ def render_html(case, language="en", analyses=None):
                               + ''.join(categories) + '</article>')
     coverage_html = ('<div class="coverage-grid">' + ''.join(coverage_cards) + '</div>') if coverage_cards else (
         f'<p class="hint">{tr("No requirements declared. Coverage cannot be assessed from this case.", "Aucune question déclarée. La couverture ne peut pas être évaluée à partir de ce dossier.")}</p>')
+    claim_index = {c["id"]: c for c in claims}
     citation_rows = []
     for item in citation_checks["citations"]:
         state = item["status"]
         historical = item["claim_id"] in replaced
-        citation_rows.append(f'<tr><td class="record-id">{escaped(item["claim_id"])}'
+        identifier = item["claim_id"]
+        detail = visuals.citation_detail(claim_index[identifier], item, origins, tr)
+        citation_rows.append(f'<tr id="cite-{identifier}-{item["citation_index"]}"><td class="record-id">{visuals.link(identifier)}'
                              + (f'<span class="history-label">{tr("Historical", "Historique")}</span>' if historical else '')
-                             + f'</td><td>{escaped(item["evidence_id"])} · #{item["citation_index"] + 1}</td>'
+                             + f'</td><td>{visuals.link(item["evidence_id"])} · #{item["citation_index"]+1}{detail}</td>'
                              f'<td>{badge(state, states, "bad" if state == "mismatch" else "warn" if state == "unverifiable" else "good")}'
                              + (f'<p class="hint">{escaped(item["code"])}</p>' if item.get("code") else '') + '</td></tr>')
     citation_stats = ''.join(f'<span class="badge {"bad" if state == "mismatch" else "warn" if state == "unverifiable" else "good"}">'
@@ -231,30 +270,42 @@ def render_html(case, language="en", analyses=None):
         f'<p class="hint">{tr("No precise citations recorded. Add locators to check their bytes.", "Aucune citation précise enregistrée. Ajouter des repères pour vérifier leurs octets.")}</p>')
     network = graph(case)
     nodes, edges = network["nodes"], network["edges"]
-    if len(nodes) <= 150 and len(edges) <= 500:
-        positions = {node["id"]: (110 + (index % 4) * 280, 70 + (index // 4) * 120)
-                     for index, node in enumerate(nodes)}
-        drawing = [f'<svg role="img" aria-label="{tr("Evidence and relation graph", "Graphe des pièces et relations")}" '
-                   f'width="1120" height="{max(180, ((len(nodes)+3)//4)*120)}">']
-        for edge in edges:
-            x1, y1 = positions[edge["source"]]
-            x2, y2 = positions[edge["target"]]
-            drawing.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" '
-                           f'class="{escaped(edge["state"])}"><title>{escaped(edge["source"])} → {escaped(edge["target"])}: '
-                           f'{escaped(edge["label"])}; {escaped(edge["state"])}; {escaped(", ".join(edge["evidence"]))}</title></line>')
-        for node in nodes:
-            x, y = positions[node["id"]]
-            drawing.append(f'<g><title>{escaped(node["label"])}</title><rect x="{x-100}" y="{y-24}" width="200" '
-                           f'height="48" rx="8"/><text x="{x-90}" y="{y-5}">{escaped(node["id"])} · '
-                           f'{escaped(kinds.get(node["kind"], node["kind"]))}</text><text x="{x-90}" y="{y+14}">'
-                           f'{escaped(node["label"], 24)}</text></g>')
-        drawing.append('</svg>')
-        graph_html = ''.join(drawing)
-    else:
-        graph_html = f'<p class="hint">{tr("Graph display limit reached. Use the graph export.", "Limite d’affichage du graphe atteinte. Utiliser l’export du graphe.")}</p>'
-    edge_list = '<ul class="edge-list">' + ''.join(
-        f'<li>{escaped(edge["source"])} → {escaped(edge["target"])}: {escaped(edge["label"])} '
-        f'[{escaped(states.get(edge["state"], edge["state"]))}] {escaped(", ".join(edge["evidence"]))}</li>' for edge in edges) + '</ul>'
+    sections = []
+
+    def section(key, name, content, note=""):
+        if content:
+            sections.append((key, name, f'<section class="panel" id="{key}" aria-labelledby="{key}-heading">'
+                             f'<div class="panel-heading"><h2 id="{key}-heading">{name}</h2>{note}</div>'
+                             f'<div class="panel-body">{content}</div></section>'))
+
+    if baseline:
+        delta = changes_since(root, info, evidence, claims, ledger, baseline, statuses)
+        section("changes", tr("Since the previous review", "Depuis la dernière revue"), visuals.change_list(delta, tr))
+    if nodes:
+        summary_text = (f'{len(nodes)} {tr("nodes", "nœuds")} · {len(edges)} {tr("links", "liens")} · '
+                        + tr("Analyst-declared links, including claim history. Candidate links remain uncertain.",
+                             "Liens déclarés par l’analyste, historique des conclusions inclus. Les liens candidats restent incertains."))
+        section("relations", "Relations", visuals.relationship_view(network, claims, evidence, origins, tr),
+                f'<p>{summary_text}</p>')
+    section("timeline", tr("Timeline", "Chronologie"), visuals.timeline(events, gaps, tr))
+    section("validity", tr("Dated entities and links", "Entités et relations datées"),
+            visuals.history_view(ledger, replaced, tr))
+    if investigation["hypotheses"] or investigation["tests"]:
+        if len(investigation["hypotheses"]) <= 50 and len(investigation["tests"]) <= 100:
+            from .exploration import hypothesis_matrix
+            grid = visuals.matrix(hypothesis_matrix(case), tr, linked=True)
+        else:
+            grid = tr("Matrix limit exceeded. See the individual records below.",
+                      "Limite de la matrice dépassée. Voir les entrées individuelles ci-dessous.")
+        section("hypotheses", tr("Hypotheses and tests", "Hypothèses et tests"), grid)
+    if compare:
+        section("comparison", tr("Text changes", "Changements de texte"),
+                visuals.comparison(compare_selected(case, compare), tr))
+    if regions:
+        section("regions", tr("Image regions", "Zones d’image"),
+                visuals.regions(region_notes(root, evidence, regions, transcripts), tr))
+    navigation = "".join(f'<a href="#{key}">{name}</a>' for key, name, _ in sections)
+    panels = "".join(body for _, _, body in sections)
     active_claims = [row for row in claims if row["id"] not in replaced]
     issue_count = sum(not row.get("citations") or any(item["status"] in ("mismatch", "unverifiable") for item in citations_by_claim.get(row["id"], []))
                       for row in active_claims)
@@ -290,10 +341,10 @@ def render_html(case, language="en", analyses=None):
             f'{tr("Print", "Imprimer")}</button></div></div><div class="title-block"><p class="eyebrow">{title}</p>'
             f'<h1>{escaped(info["title"])}</h1><p class="scope">{escaped(info["scope"])}</p></div>'
             f'<p class="privacy">{notice}</p><nav class="section-nav" aria-label="{tr("Report sections", "Sections du rapport")}">'
-            f'<a href="#records">{tr("Records", "Entrées")}</a><a href="#coverage">{tr("Coverage", "Couverture")}</a>'
-            f'<a href="#citations">Citations</a><a href="#relations">Relations</a></nav></header><main>'
+            + navigation + f'<a href="#records">{tr("Records", "Entrées")}</a><a href="#coverage">{tr("Coverage", "Couverture")}</a>'
+            f'<a href="#citations">Citations</a></nav></header><main>'
             '<div class="stats">' + ''.join(stats_html) + '</div>'
-            + review_html +
+            + review_html + panels +
             f'<noscript><p class="privacy">{tr("JavaScript is disabled. All records, including history, remain visible. Filters are unavailable.", "JavaScript est désactivé. Toutes les entrées, dont l’historique, restent visibles. Les filtres sont indisponibles.")}</p></noscript>'
             f'<section class="panel" id="records" aria-labelledby="records-heading"><div class="panel-heading"><h2 id="records-heading">'
             f'{tr("Evidence and observations", "Pièces et observations")}</h2><p>{tr("Search the recorded text, references and details. Filters apply only to this section.", "Rechercher dans les textes, références et détails enregistrés. Les filtres concernent uniquement cette section.")}</p></div>'
@@ -319,11 +370,7 @@ def render_html(case, language="en", analyses=None):
             f'<section class="panel" id="citations" aria-labelledby="citations-heading"><div class="panel-heading"><h2 id="citations-heading">'
             f'{tr("Citation checks", "Contrôle des citations")}</h2><p>{tr("All recorded citations, including history. Checks compare locators and exact excerpts with registered bytes; they do not assess support for a claim.", "Toutes les citations enregistrées, historique inclus. Le contrôle compare les repères et extraits exacts aux octets enregistrés ; il ne valide pas leur appui à une conclusion.")}</p></div>'
             f'<div class="panel-body"><div class="citation-stats">{citation_stats}</div>{citation_html}</div></section>'
-            f'<section class="panel" id="relations" aria-labelledby="relations-heading"><div class="panel-heading"><div class="heading-line">'
-            f'<h2 id="relations-heading">Relations</h2><span class="badge">{len(nodes)} {tr("nodes", "nœuds")} · {len(edges)} {tr("links", "liens")}</span></div>'
-            f'<p>{tr("Analyst-declared links, including claim history. Candidate links remain uncertain.", "Liens déclarés par l’analyste, historique des conclusions inclus. Les liens candidats restent incertains.")}</p></div>'
-            f'<div class="panel-body"><details class="graph-detail"><summary>{tr("Open relation diagram", "Ouvrir le schéma des relations")}</summary><div class="scroll">'
-            + graph_html + '</div></details>' + edge_list + '</div></section></main>'
+            '</main>'
             f'<footer class="page-footer"><p>{tr("OSINT Forge · Local review artifact · Original case files are unchanged by this view.", "OSINT Forge · Rapport de relecture local · Cette vue ne modifie pas les fichiers du dossier.")}</p>'
             f'<p class="screen-note">{tr("Print includes all records and history. Search and appearance choices stay in this page.", "L’impression inclut toutes les entrées et leur historique. Recherche et apparence restent dans cette page.")}</p>'
             f'<p class="print-note">{tr("Printed view includes all records and history, regardless of screen filters.", "La vue imprimée inclut toutes les entrées et leur historique, quels que soient les filtres à l’écran.")}</p></footer>'

@@ -32,6 +32,11 @@ Read [shared invariants](references/quick-reference.md) once per case and runtim
 
 5. Use only decision-relevant events in conclusions. Keep unrelated URLs and titles out of remote model context and public views.
 
+Use the private timeline to inspect visits alongside selected event exports.
+Keep uncertain times off the UTC axis and check browser record indices before
+claiming a sequence.
+See [visual review](references/recipes.md#visual-review).
+
 ## Deliverable
 
 A bounded visit export with source references, epoch information and completeness limits.

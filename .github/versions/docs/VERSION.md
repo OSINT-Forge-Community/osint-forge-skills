@@ -3,6 +3,19 @@
 This independent four-part history starts with the adoption of platform
 versions. Earlier documentation changes have no retroactive platform version.
 
+## 0.3.10.0 - 2026-12-13
+
+Summary: Guide readers through a synthetic Dock 7 review and document the
+timeline, link navigation, comparison and checkpoint options.
+
+Threat impact: Explain the scope of source withdrawal, time uncertainty and
+the limits of image coordinates and declared attributions.
+
+Sovereignty impact: The example uses original synthetic local inputs. Reports
+and checkpoints remain private under the analyst's control.
+
+Local commit status: `verification-pending` until complete pre-push checks pass.
+
 ## 0.3.9.0 - 2026-12-13
 
 Summary: Explain how to review changes to cited CSV cells, inspect differing

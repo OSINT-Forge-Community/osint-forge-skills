@@ -34,6 +34,11 @@ Read [shared invariants](references/quick-reference.md) once per case and runtim
 
 6. Run `verify --case CASE`. List registered E identifiers, known gaps and the next discriminating observation. A copied-file hash does not prove its source's truth.
 
+Choose the review format from the question. Use the relationship graph for
+attribution, the timeline for sequence and the test matrix for alternatives.
+Save a review baseline before the next phase when a change report is needed.
+See [visual review](references/recipes.md#visual-review).
+
 ## Deliverable
 
 A private case, registered evidence IDs, a bounded investigation brief and missing inputs.

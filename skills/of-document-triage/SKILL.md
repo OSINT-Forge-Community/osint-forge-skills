@@ -38,6 +38,11 @@ An unknown signature family means this detector did not identify a supported
 format. It does not establish the absence of active content or metadata. State
 which examination was not performed.
 
+Compare qualified text extractions side by side. Inspect changed wording in
+the original documents, especially numbers, negations and changes introduced
+by OCR.
+See [visual review](references/recipes.md#visual-review).
+
 ## Deliverable
 
 Signature observations, relevant headers, archive risks and unsupported-format gaps.

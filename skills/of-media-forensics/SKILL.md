@@ -32,6 +32,11 @@ Read [shared invariants](references/quick-reference.md) once per case and runtim
 
 5. Record supported observations and competing explanations. Request a qualified local-tool export for formats the bundled utility cannot parse.
 
+For a selected PNG, describe a region in original pixels and optionally
+associate it with complete timed cues. Check the original image, orientation
+and audio separately.
+See [visual review](references/recipes.md#visual-review).
+
 ## Deliverable
 
 For supplied SRT/WebVTT subtitles, use `transcript` and read

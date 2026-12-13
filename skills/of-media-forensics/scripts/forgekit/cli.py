@@ -261,7 +261,14 @@ def parser() -> argparse.ArgumentParser:
             child.add_argument("--format", choices=("json", "jsonl", "csv"), default="json")
             child.add_argument("--csv", help="Optional new CSV file inside CASE/analysis")
     report = commands.add_parser("report")
+    baseline = commands.add_parser("review-baseline", help="Save a private checkpoint of the current registered records")
+    baseline.add_argument("--case", required=True)
+    baseline.add_argument("--out", required=True, help="New file directly under CASE/analysis/")
     report.add_argument("--case", required=True)
+    report.add_argument("--baseline", help="HTML review checkpoint analysis/FILE=SHA256")
+    report.add_argument("--regions", help="HTML region notes analysis/FILE=SHA256")
+    report.add_argument("--compare", nargs=2, metavar=("LEFT", "RIGHT"),
+                        help="HTML text changes between two evidence IDs or analysis/FILE=SHA256 selectors")
     report.add_argument("--lang", choices=("en", "fr"), default="en")
     report.add_argument("--format", choices=("md", "html"), default="md")
     report.add_argument("--input", action="append", default=[], help="Selected case-relative event analysis for HTML")
@@ -497,10 +504,15 @@ def dispatch(args) -> dict:
             atomic_write(args.csv, timeline_csv(result))
         return {**saved, "evidence_id": args.evidence,
                 "event_count": result.get("event_count", 0)}
+    if command == "review-baseline":
+        from .report_options import review_baseline
+        return save_analysis(args.case, args.out, review_baseline(args.case))
     if command == "report":
         root, _, _, _ = load_case(args.case)
-        require(args.format == "html" or not args.input, "INVALID_ARGUMENTS")
-        data = (render_html(args.case, args.lang, args.input) if args.format == "html"
+        require(args.format == "html" or not (args.input or args.baseline or args.compare or args.regions),
+                "INVALID_ARGUMENTS")
+        data = (render_html(args.case, args.lang, args.input, baseline=args.baseline, compare=args.compare,
+                            regions=args.regions) if args.format == "html"
                 else render_report(args.case, args.lang))
         atomic_write(root / "reports" / f"report.{args.lang}.{args.format}", data, replace=args.replace)
         return {"status": "written", "sha256": digest(data), "language": args.lang}

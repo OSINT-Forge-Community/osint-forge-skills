@@ -20,6 +20,10 @@ Read [shared invariants](references/quick-reference.md) once per case and runtim
 4. Cite the exact page or record for each ownership, officer or address claim. Record the relationship, its date scope and supporting E identifiers. Do not turn a historical filing into current ownership.
 5. Review contradictory filings and shared publication origins. Produce a bounded organization profile, documented relationships, unknowns and the next discriminating record.
 
+Review validity dates and historical links alongside the focused graph.
+Compare candidate identifiers before attributing a filing to an entity.
+See [visual review](references/recipes.md#visual-review).
+
 ## Deliverable
 
 With current organization records, use `organization-candidates` with repeated

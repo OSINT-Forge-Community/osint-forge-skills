@@ -20,6 +20,10 @@ Read [shared invariants](references/quick-reference.md) once per case and runtim
 4. Inspect changed passages in context. Separate removal, addition and wording changes from layout, OCR and line-ending differences. Cite exact locations in both versions.
 5. Report what changed, what remains unchanged for the question and what cannot be concluded about timing, authorship or intent. Record a corrected conclusion using `--supersedes` when appropriate.
 
+Use the private side-by-side comparison for all changed text blocks. Inspect
+subsequent changes even when the first difference appears trivial.
+See [visual review](references/recipes.md#visual-review).
+
 ## Deliverable
 
 For two supplied CSV exports with a stable key, follow the

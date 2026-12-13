@@ -32,6 +32,11 @@ Read [shared invariants](references/quick-reference.md) once per case and runtim
 
 5. Keep the report private until exact-view sharing review. For handoff include versions and verification instructions, separating actual execution proof from model narrative.
 
+For a second review, use a saved baseline to separate additions, corrections
+and newly affected premises. Report unresolved evidence gaps alongside the
+interactive findings.
+See [visual review](references/recipes.md#visual-review).
+
 ## Deliverable
 
 A piece-linked private report and reviewed narrative, with explicit verification limits.
