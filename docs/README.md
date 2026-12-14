@@ -5,10 +5,9 @@ someone else. OSINT Forge Skills provides **16 investigation skills**, a local
 Python CLI, an optional MCP server and portable reports. The software and guides
 are free under Apache-2.0. English is the primary documentation language.
 
-These guides describe the current source checkout: package **0.3.0**, case schema
-**4**, including the public-export and transcript features listed as Unreleased
-in the [changelog](../CHANGELOG.md). A previously installed 0.3.0 copy may not
-include these additions. [Overview and benefits](../README.md).
+These guides cover [package 1.3.0](../CHANGELOG.md) and case schema **4**.
+[Choose and verify a ZIP](installation.md#verify-a-package) or
+[explore the interactive Dock 7 case](demarrage.md#inspect-a-shared-source-at-dock-7).
 
 [Project website](https://skills.osint-forge.com/) · [Choose a skill](../README.md#what-you-can-do) · [First run help](demarrage.md#first-run-help)
 

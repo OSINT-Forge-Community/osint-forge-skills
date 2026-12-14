@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
- <a href="VERSION"><img src="https://img.shields.io/badge/Version-0.3.0-965D31?style=flat&amp;labelColor=24292F&amp;logo=github&amp;logoColor=white" alt="Version 0.3.0"></a>
+ <a href="VERSION"><img src="https://img.shields.io/badge/Version-1.3.0-965D31?style=flat&amp;labelColor=24292F&amp;logo=github&amp;logoColor=white" alt="Version 1.3.0"></a>
  <a href="#the-skills"><img src="https://img.shields.io/badge/Skills-16-64748B?style=flat&amp;labelColor=24292F" alt="16 Skills"></a>
  <a href="#tools-you-can-use"><img src="https://img.shields.io/badge/Optional_Tools-4-786452?style=flat&amp;labelColor=24292F" alt="4 Optional Tools"></a>
  <a href="docs/installation.md"><img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat&amp;labelColor=24292F&amp;logo=python&amp;logoColor=white" alt="Python 3.11+"></a>
@@ -158,6 +158,10 @@ some methods without bundling third-party OSINT runtimes or services.
 
 ## Connect your assistant
 
+Use `osint-forge-skills-1.3.0.zip` for all 16 skills or choose a single
+`of-*-1.3.0.zip`. [Check the archive against SHA256SUMS](docs/installation.md#verify-a-package)
+before extracting it.
+
 For a first case, copy the **whole** `skills/of-case-start/` folder into
 [your client's skills directory](docs/installation.md#standalone-skills-all-four-clients).
 Stop if that skill is already installed. You can also use the
@@ -193,13 +197,12 @@ Installation routes and observed client trials are documented separately.
 
 ## Tests & benchmarks
 
-**October 26, 2026, runtime snapshot `271ca22`: 296 tests passed on Linux/WSL,
-including 22 public-export and transcript tests.** All 16 generated skills and
-682 distribution files were checked. The new demo ran from the extracted plugin,
-and all three new commands ran from an extracted standalone skill in isolated Python.
+**December 14, 2026.** All 365 local tests passed on Linux/WSL for package
+1.3.0. Checks covered all 16 skills and 17 ZIPs. The [Dock 7 demo](docs/demarrage.md#inspect-a-shared-source-at-dock-7)
+ran from both the source checkout and the built plugin.
 
-The package version remains **0.3.0**, with the latest additions listed under
-**Unreleased** in the [changelog](CHANGELOG.md). Cases use schema **4**.
+[Package 1.3.0](CHANGELOG.md) keeps case schema **4**. Existing schema 4
+cases need no migration.
 
 - Earlier official MCP SDK checks passed. Selected native Windows suites also
   passed on the October 25 snapshot, with two symlink skips per Python version.

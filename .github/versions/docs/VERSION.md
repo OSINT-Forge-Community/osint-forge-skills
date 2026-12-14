@@ -3,6 +3,19 @@
 This independent four-part history starts with the adoption of platform
 versions. Earlier documentation changes have no retroactive platform version.
 
+## 0.3.13.0 - 2026-12-14
+
+Summary: Document the 1.3.0 archives, the source tag's earlier package
+metadata and the unchanged case schema in the installation and release guides.
+
+Threat impact: Explain how to check the selected ZIP against its checksum
+and why a matching digest alone cannot establish provenance.
+
+Sovereignty impact: Document offline verification and the choice between
+one self-contained skill and the complete distribution.
+
+Local commit status: `verification-pending` until complete pre-push checks pass.
+
 ## 0.3.12.0 - 2026-12-13
 
 Summary: Explain how to start with a question, choose an explicit goal and

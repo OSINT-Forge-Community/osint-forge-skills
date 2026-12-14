@@ -4,7 +4,7 @@ description: "Check image and video evidence, EXIF and supplied SRT or WebVTT su
 license: Apache-2.0
 metadata:
   author: "OSINT Forge"
-  version: "0.3.0"
+  version: "1.3.0"
   requirements: "Local helpers require Python 3.11+. Retain the complete skill folder; research uses separately authorized host capabilities."
 ---
 

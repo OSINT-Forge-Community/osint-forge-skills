@@ -4,7 +4,7 @@ description: "Interpret explicitly supplied Windows forensic CSV exports with ev
 license: Apache-2.0
 metadata:
   author: "OSINT Forge"
-  version: "0.3.0"
+  version: "1.3.0"
   requirements: "Python 3.11+; complete skill folder; selected evidence and separately authorized host capabilities."
 ---
 

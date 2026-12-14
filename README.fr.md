@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
- <a href="VERSION"><img src="https://img.shields.io/badge/Version-0.3.0-965D31?style=flat&amp;labelColor=24292F&amp;logo=github&amp;logoColor=white" alt="Version 0.3.0"></a>
+ <a href="VERSION"><img src="https://img.shields.io/badge/Version-1.3.0-965D31?style=flat&amp;labelColor=24292F&amp;logo=github&amp;logoColor=white" alt="Version 1.3.0"></a>
  <a href="#les-skills"><img src="https://img.shields.io/badge/Skills-16-64748B?style=flat&amp;labelColor=24292F" alt="16 Skills"></a>
  <a href="#les-outils-utilisables"><img src="https://img.shields.io/badge/Optional_Tools-4-786452?style=flat&amp;labelColor=24292F" alt="4 Outils Optionnels"></a>
  <a href="docs/installation.md"><img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat&amp;labelColor=24292F&amp;logo=python&amp;logoColor=white" alt="Python 3.11+"></a>
@@ -162,6 +162,10 @@ inspirent certaines méthodes, sans embarquer les runtimes ou services OSINT tie
 
 ## Connecter votre assistant
 
+Choisissez `osint-forge-skills-1.3.0.zip` pour les 16 skills ou une archive
+`of-*-1.3.0.zip` pour un seul skill. [Vérifiez l’archive avec SHA256SUMS](docs/installation.md#verify-a-package)
+avant de l’extraire.
+
 Pour un premier dossier, copiez **tout le répertoire** `skills/of-case-start/`
 dans [le dossier de skills de votre client](docs/installation.md#standalone-skills-all-four-clients).
 Si le skill est déjà installé, arrêtez-vous avant de le remplacer. Vous pouvez aussi utiliser le
@@ -197,14 +201,12 @@ séparément. [Registre de compatibilité](docs/compatibility.json).
 
 ## Tests et benchmarks
 
-**26 octobre 2026, snapshot runtime `271ca22` : 296 tests réussis sous Linux/WSL,
-dont 22 tests sur les exports publics et les transcriptions.** Les 16 skills générés
-et les 682 fichiers de distribution ont été contrôlés. La nouvelle démo fonctionne
-depuis le plugin extrait, et les trois nouvelles commandes depuis un skill autonome
-en Python isolé.
+**Le 14 décembre 2026**, les 365 tests locaux du paquet 1.3.0 ont réussi sous
+Linux/WSL. Les contrôles ont couvert les 16 skills et les 17 ZIP. La [démo du quai 7](docs/demarrage.md#inspect-a-shared-source-at-dock-7)
+a fonctionné depuis les sources et le plugin généré.
 
-La version du paquet reste **0.3.0**, avec les derniers ajouts dans la section
-**Unreleased** du [changelog](CHANGELOG.md). Les dossiers utilisent le schéma **4**.
+Le [paquet 1.3.0](CHANGELOG.md) conserve le schéma **4**. Les dossiers
+qui utilisent déjà ce schéma ne nécessitent aucune migration.
 
 - Les précédents contrôles avec le SDK MCP officiel ont réussi. Des suites ciblées
   Windows natives ont aussi réussi sur le snapshot du 25 octobre, avec deux tests

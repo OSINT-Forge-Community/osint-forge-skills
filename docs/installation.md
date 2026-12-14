@@ -14,11 +14,9 @@ skills; actual discovery/model behavior is tracked separately.
 | Expose local methods and helpers through MCP | Explicitly configure the [stdio server](mcp.md) in your chosen host after preparing its runtime. |
 | Extract PDF text, metadata or OCR | Separately install and select the [optional local executables](cli.md#optional-local-tools). |
 
-The package version is 0.3.0. Current sources also include additions marked
-Unreleased in the [changelog](../CHANGELOG.md). Rebuild from the selected source
-snapshot and explicitly update an installed copy when adopting those additions.
-Client CLI examples and trials below retain their observed versions, not a
-claim of compatibility with every future client release.
+The [1.3.0 package](../CHANGELOG.md) keeps case schema 4. Update installed
+skills explicitly. The client examples and trials below retain their observed
+versions.
 
 Every complete folder under `skills/` contains its local runtime, shared guides,
 license and notice. It can be copied directly into a target client's skills
@@ -29,6 +27,26 @@ packages with `python scripts/package.py`. The build is offline. In PowerShell u
 `python` is not mapped. Quote paths with spaces. Install into the filesystem
 and user environment used by the target client; Windows and WSL homes differ.
 
+## Verify a package
+
+| File | Contents |
+| --- | --- |
+| `osint-forge-skills-1.3.0.zip` | Complete distribution with all 16 skills, plugin manifests, guides and examples |
+| `of-*-1.3.0.zip` | One self-contained skill, for example `of-case-start-1.3.0.zip` |
+| `SHA256SUMS` | SHA-256 checksums for all 17 ZIPs |
+
+Use the checksum file supplied with the archives. From the directory containing
+`SHA256SUMS`, run `sha256sum --check --ignore-missing SHA256SUMS` on Linux or WSL.
+Check that each ZIP you selected appears with `OK`. In PowerShell, compare
+`(Get-FileHash .\osint-forge-skills-1.3.0.zip -Algorithm SHA256).Hash` with
+the entry for that filename. A matching digest checks file integrity. It
+cannot establish who published the file.
+
+GitHub's automatic source archives contain the repository at the tag.
+The `release-v1.3.0` tag predates the package version update and still
+declares `0.3.0`. Use a checkout whose `VERSION` reads `1.3.0` to rebuild
+the named packages.
+
 ## Build packages from source
 
 At the repository root on Linux/WSL:
@@ -38,8 +56,11 @@ python3 scripts/package.py
 python3 scripts/package.py --check
 ```
 
-On Windows/PowerShell, use `py -3` in place of `python3`. The build creates the
-full plugin, one standalone archive per skill and `SHA256SUMS` in `dist/`.
+On Windows/PowerShell, use `py -3` in place of `python3`. The build writes
+the complete ZIP and `SHA256SUMS` to `dist/` and the individual ZIPs to
+`dist/skills/`. Run `sha256sum --check SHA256SUMS` from `dist/` to verify all
+17 files in that layout. If `dist/` contains a previous version, move it
+aside before rebuilding.
 The build also synchronizes the generated resources in `skills/` from `shared/`.
 Distribution ZIPs use Deflate with fixed member order and timestamps. Exact
 byte-for-byte rebuild checks apply to the same Python/compression toolchain.

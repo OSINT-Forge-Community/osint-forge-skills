@@ -1,13 +1,19 @@
 # Changelog
 
-## Unreleased - choose a method from a question
+## 1.3.0 - 2026-12-14
+
+The complete distribution and all 16 standalone skills now carry version
+1.3.0. [Verify the ZIPs with SHA256SUMS](docs/installation.md#verify-a-package).
+Cases already using schema 4 need no migration.
+
+### Choose a method from a question
 
 - Ask the [local planner](docs/cli.md#contextual-planning-and-review) in English
   or French about timed subtitles, independent reporting or corrected CSV rows.
 - See which guides are missing for the current actions and for later steps.
   The local MCP server uses the same method list as the command line.
 
-## Unreleased - visual case review
+### Visual case review
 
 - Follow claims to their citations, inspect shared origins and simulate
   removing sources without changing the case.
@@ -16,7 +22,7 @@
 - Try the [Dock 7 walkthrough](docs/demarrage.md#inspect-a-shared-source-at-dock-7)
   locally in English or French.
 
-## Unreleased - review claims affected by CSV changes
+### Review claims affected by CSV changes
 
 - Follow changed CSV cells through citations and dependent claims. Flag
   possible key reuse with selected identity fields and inspect additions.
@@ -25,7 +31,7 @@
 - Read opposing comments together and inspect priorities in the private
   English or French [exploration report](docs/cli.md#trace-csv-changes-to-claims).
 
-## Unreleased - offline exploration and review
+### Offline exploration and review
 
 - Compare keyed CSV records, inspect hypothesis tests and trace which claims
   depend on an excluded source.
@@ -33,7 +39,7 @@
 - Preview proposed comments without applying them and display selected
   results in a [private exploration report](docs/cli.md#offline-exploration).
 
-## Unreleased - faithful HTML comparisons and portable analysis outputs
+### Faithful HTML comparisons and portable analysis outputs
 
 - Preserve block and table cell boundaries in HTML/MHTML text extraction so
   distinct cells do not silently collapse into identical comparison inputs.
@@ -41,7 +47,7 @@
 - Reject nested analysis destinations before writing, matching the existing
   citation and private export contracts.
 
-## Unreleased - actionable diagnostics and coherent resume plans
+### Actionable diagnostics and coherent resume plans
 
 - Return useful CLI syntax constraints and command help without echoing private inputs.
 - Stop plans without an active next action, distinguish review work from material
@@ -51,14 +57,16 @@
 - Describe optional count-only case summaries in MCP output schemas and reject
   undeclared summary fields. No new evidence-reading or writing MCP tool is added.
 
-## Unreleased - citation preparation and review feedback
+### Earlier source updates included in this package
+
+#### Citation preparation and review feedback
 
 - Prepare exact citations and analysis hashes before recording findings.
 - Surface absent citations, semantic-review limits and partial exports in reports.
 - Clarify archive member counts and include private restore instructions.
 - Separate compatible hypotheses and require final checks after corrections.
 
-## Unreleased - relevant planning actions
+#### Relevant planning actions
 
 - Compare selected local text versions without requiring dated web captures.
 - Distinguish metadata examination from geolocation through an explicit media
@@ -67,7 +75,7 @@
   from returned actions. Keep plans advisory in both the CLI and optional MCP.
 - Align shared review guides with schema 4 and explain declared completion limits.
 
-## Unreleased - product overview and user guides
+#### Product overview and user guides
 
 - Present concrete investigation outcomes, local control, traceable findings
   and portable handoff in the English and French overviews.
@@ -76,7 +84,7 @@
 - Align schema 4, MCP tool counts and dated verification information while
   retaining the scope of historical client, model and platform trials.
 
-## Unreleased - public exports and timed transcripts
+#### Public exports and timed transcripts
 
 - Select supplied Wayback CDX entries by exact URL and capture-date window,
   retaining original row references and index coverage limits.

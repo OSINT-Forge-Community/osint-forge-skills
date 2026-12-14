@@ -1,7 +1,6 @@
 # Command reference
 
-This reference describes the current source checkout, package **0.3.0** including
-the additions marked Unreleased in the [changelog](../CHANGELOG.md).
+This reference covers the commands in [OSINT Forge Skills 1.3.0](../CHANGELOG.md).
 The [contract v4](../shared/case-contract.md) defines invariants and
 [data formats](formats.md) describes the records.
 From source, prefix commands with `python3 scripts/forge.py`; on PowerShell,

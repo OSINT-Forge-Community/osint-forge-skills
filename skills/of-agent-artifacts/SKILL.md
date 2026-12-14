@@ -4,7 +4,7 @@ description: "Interpret explicitly supplied normalized agent exports or selected
 license: Apache-2.0
 metadata:
   author: "OSINT Forge"
-  version: "0.3.0"
+  version: "1.3.0"
   requirements: "Python 3.11+; complete skill folder; selected normalized JSON/JSONL or Codex exec JSONL exports."
 ---
 

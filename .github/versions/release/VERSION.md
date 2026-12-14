@@ -6,6 +6,19 @@ the platform convention; earlier three-part commit titles are not rewritten.
 The first entry advances the existing 0.2.0 product baseline for compatible
 features. Recording an entry does not publish a package or authorize a push.
 
+## 1.6.1.0 - 2026-12-14
+
+Summary: Align the package, plugin manifests, catalogue and all 16 standalone
+skills on 1.3.0 so archive names and installed versions agree.
+
+Threat impact: Keep case schema 4 and existing file handling unchanged.
+Each build supplies SHA-256 checksums for its 17 archives.
+
+Sovereignty impact: Users can build and verify the full distribution or
+select individual skills locally with no provider account.
+
+Local commit status: `verification-pending` until complete pre-push checks pass.
+
 ## 1.6.0.0 - 2026-12-13
 
 Summary: Route questions about subtitles, corroboration and CSV corrections
